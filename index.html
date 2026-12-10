@@ -845,6 +845,22 @@ details.cvc>summary:focus-visible{outline:2px solid var(--acc);outline-offset:2p
 @keyframes pop{from{opacity:0;transform:translateY(6px) scale(.96)}}
 @media(max-width:600px){#dot{width:46px;height:46px}.dotm{left:12px;bottom:12px}}
 @media(prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}[data-rv]{opacity:1;transform:none}.kin .l{opacity:1;transform:none}.doodle path,.doodle circle,.meme path{stroke-dashoffset:0}}
+
+/* live site settings */
+#lvb-in{display:grid;gap:22px}
+.lv section{border-top:1px solid var(--ln);padding-top:16px;display:grid;gap:10px}
+.lv h3{font-size:17px;font-weight:600;margin:0;display:flex;gap:10px;align-items:baseline}
+.lv p,.lv-ol{margin:0;font-size:15px;line-height:1.5;color:var(--ink)}
+.lv-o{font-size:13px;font-weight:400;color:var(--mute)}
+.lv-ol{padding-left:20px;display:grid;gap:10px}
+.lv form.lv-row,.lv .lv-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0;max-width:none}
+.lv-row input{flex:1 1 220px;min-width:0}
+.lv .lv-err{color:#9B1C1C}
+.lv .lv-ok{color:var(--acc)}
+.lv-f{display:flex;justify-content:flex-end;padding-top:4px}
+.lv-d summary{cursor:pointer;font-size:15px;color:var(--mute)}
+.lv-d[open]{display:grid;gap:10px}
+.lv a:not(.pill){color:var(--acc);text-underline-offset:3px}
 </style>
 
 
@@ -1084,8 +1100,9 @@ details.cvc>summary:focus-visible{outline:2px solid var(--acc);outline-offset:2p
     </div></fieldset>
     <div class="cf2"><label for="f-n">Your name<input id="f-n" name="name" autocomplete="name" required></label><label for="f-e">Your email<input id="f-e" name="email" type="email" autocomplete="email" required></label></div>
     <label for="f-m">Message<textarea id="f-m" name="message" maxlength="2000" required></textarea><span class="cnt" id="fcnt" aria-live="off">0 / 2000</span></label>
+    <label class="vh" aria-hidden="true">Leave this empty<input name="_honey" tabindex="-1" autocomplete="off"></label>
     <p class="err" id="ferr" role="alert" hidden></p>
-    <div class="cf-f"><button class="pill am" type="submit">Open in my email app</button><span>Your email app opens with the message ready to send. Nothing is stored on this site.</span></div>
+    <div class="cf-f"><button class="pill am" type="submit" id="fsb">Open in my email app</button><span id="fsn">Your email app opens with the message ready to send. Nothing is stored on this site.</span></div>
     <div class="ok" id="fok" role="status" hidden></div>
    </form>
   </div>
@@ -1144,6 +1161,206 @@ details.cvc>summary:focus-visible{outline:2px solid var(--acc);outline-offset:2p
 <div class="mod" id="mod" hidden data-lenis-prevent><form class="mod-in" id="modf" novalidate role="dialog" aria-modal="true" aria-labelledby="modt"><h2 id="modt">Edit</h2><details class="ai" id="ai" hidden><summary><span class="ai-mk" aria-hidden="true"></span>Write with Claude<span class="sub">Optional</span></summary><div class="ai-in"><label for="ai-n">Tell Claude about it in your own words. English or Bahasa Indonesia both work.<textarea id="ai-n" rows="3" placeholder="What it was, when, what you did, what changed because of it"></textarea></label><div class="ai-b"><button class="pill" type="button" data-ai="draft">Write it for me</button><button class="pill" type="button" data-ai="polish">Polish my words</button><button class="pill" type="button" data-ai="short">Make it shorter</button><button class="pill" type="button" data-ai="photo" hidden>Describe my photo</button></div><p class="ai-st" id="ai-st" aria-live="polite"></p></div></details><div id="modb" style="display:grid;gap:14px"></div><p class="err" id="moderr" hidden></p><div class="row" style="margin-top:4px"><button class="pill am" type="submit" id="mods">Save</button><button class="pill" type="button" id="modx">Cancel</button></div></form></div>
 <section class="case" id="case" data-lenis-prevent role="dialog" aria-modal="true" aria-label="Project case study" tabindex="-1"><div class="case-in" id="casein"></div></section>
 
+<!--LIVE-RT--><script>
+/* ================= LIVE SITE RUNTIME (GitHub Pages) =================
+   Inside Claude this does nothing. On luthfi1309.github.io it stands in for
+   Claude's storage, uploads and AI: content.json in the repository is the
+   public content, a GitHub key in the owner's browser lets them save, and an
+   optional Claude API key in the same browser powers the writing tools. */
+(()=>{"use strict";
+const OWNER="luthfi1309",REPO="luthfi1309.github.io",BR="main",API="https://api.github.com/repos/"+OWNER+"/"+REPO;
+const LIVE=!window.claude&&(/(^|\.)github\.io$/i.test(location.hostname)||/[?&]live\b/.test(location.search));
+const BLOBS={};
+window.bsrc=id=>LIVE?(BLOBS[id]||"media/"+encodeURIComponent(id)):"/_blob/"+encodeURIComponent(id);
+window.LIVE_RT=null;
+if(!LIVE)return;
+
+const K_GH="mld-live-gh",K_AI="mld-live-ai",K_DB="mld-live-db:";
+const ls={g:k=>{try{return localStorage.getItem(k)}catch(_){return null}},s:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(_){}}};
+const TOKEN_URL="https://github.com/settings/personal-access-tokens/new?name=Edit+luthfi1309.github.io&description=Lets+my+website+save+my+edits&target_name="+OWNER+"&expires_in=365&contents=write";
+const MODEL={quick:"claude-haiku-5-5",default:"claude-sonnet-5-5"};
+const DEF_SET={stats:"luthfi1309",form:""};
+
+let C={},SHA=null,OWN=false,LOGIN="",ghProblem="";
+const subs={};
+const clone=v=>v===undefined?undefined:JSON.parse(JSON.stringify(v));
+const getv=p=>{if(p.startsWith("data/")){const r=ls.g(K_DB+p);try{return r?JSON.parse(r):undefined}catch(_){return undefined}}return C[p]};
+const snap=v=>({exists:v!==undefined&&v!==null,data:()=>clone(v)});
+const emit=p=>(subs[p]||new Set()).forEach(cb=>{try{cb(snap(getv(p)))}catch(_){}});
+const settings=()=>({...DEF_SET,...(C["live/settings"]||{})});
+
+/* ---- bytes ---- */
+const b64e=u=>{let s="";for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
+const b64d=t=>{const b=atob(String(t).replace(/\s/g,"")),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+const utf8=s=>new TextEncoder().encode(s);
+
+/* ---- GitHub ---- */
+const gh=(path,opt={})=>{const t=ls.g(K_GH);return fetch((path.startsWith("http")?path:API+path),{method:opt.method||"GET",cache:"no-store",headers:{"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28",...(t?{"Authorization":"Bearer "+t}:{}),...(opt.body?{"Content-Type":"application/json"}:{})},...(opt.body?{body:opt.body}:{})})};
+const ghErr=r=>r.status===401?{message:"your GitHub key has stopped working. Open Live settings and sign in again."}:{message:"your GitHub key can't save to this site. Open Live settings and create the key again with Contents set to Read and write."};
+async function loadOwner(){const r=await gh("/contents/content.json?ref="+BR);if(r.status===404){C={};SHA=null;return}if(!r.ok)throw r;const j=await r.json();SHA=j.sha;let v={};try{v=JSON.parse(new TextDecoder().decode(b64d(j.content)))}catch(_){}C=v&&typeof v==="object"?v:{}}
+async function loadPublic(){try{const r=await fetch("content.json?v="+Math.floor(Date.now()/60000),{cache:"no-store"});if(r.ok){const j=await r.json();if(j&&typeof j==="object")C=j}}catch(_){}}
+async function checkToken(){const r=await gh("https://api.github.com/user");if(!r.ok)return r.status===401?"expired":"bad";const u=await r.json();if(String(u.login).toLowerCase()!==OWNER)return "wrong";LOGIN=u.login;return ""}
+
+const loaded=(async()=>{
+ if(ls.g(K_GH)){try{ghProblem=await checkToken();if(!ghProblem){await loadOwner();OWN=true}}catch(_){ghProblem=ghProblem||"offline"}}
+ if(!OWN)await loadPublic();
+})();
+
+/* every write to the repository goes through one queue, so commits never collide */
+let wq=Promise.resolve();
+const enqueue=fn=>{const q=wq.then(fn,fn);wq=q.catch(()=>{});return q};
+const save=(p,v)=>enqueue(async()=>{
+ for(let a=0;a<3;a++){
+  const next={...C};if(v===undefined)delete next[p];else next[p]=v;
+  const what=p.replace(/^(site|live)\//,"");
+  const r=await gh("/contents/content.json",{method:"PUT",body:JSON.stringify({message:(v===undefined?"Remove ":"Update ")+what+" from the website",content:b64e(utf8(JSON.stringify(next,null,1)+"\n")),branch:BR,...(SHA?{sha:SHA}:{})})});
+  if(r.ok){const j=await r.json();SHA=j.content&&j.content.sha||SHA;C=next;emit(p);return}
+  if(r.status===409||r.status===422){try{await loadOwner()}catch(_){}continue}
+  throw ghErr(r)}
+ throw{message:"someone else changed the site at the same moment. Reload the page and try again."}});
+
+const db={doc:p=>({
+ get:async()=>{await loaded;return snap(getv(p))},
+ set:async v=>{v=clone(v);if(p.startsWith("data/")){ls.s(K_DB+p,JSON.stringify(v));emit(p);return}await loaded;if(!OWN)throw{message:"sign in on Live settings first."};await save(p,v)},
+ delete:async()=>{if(p.startsWith("data/")){ls.s(K_DB+p,null);emit(p);return}await loaded;if(!OWN)throw{message:"sign in on Live settings first."};await save(p,undefined)},
+ onSnapshot:(cb)=>{(subs[p]=subs[p]||new Set()).add(cb);loaded.then(()=>{if(subs[p].has(cb))try{cb(snap(getv(p)))}catch(_){}});return()=>subs[p].delete(cb)}
+})};
+const user={canEdit:async()=>{await loaded;return OWN},id:async()=>{await loaded;return OWN?"owner":null}};
+
+/* ---- pictures: made smaller in the browser, then saved under media/ ---- */
+async function shrink(f,max=2000,force){
+ const okType=/^image\/(jpeg|png|webp)$/.test(f.type);
+ if(okType&&f.size<=1.5e6&&!force)return{blob:f,ext:f.type==="image/jpeg"?"jpg":f.type.split("/")[1]};
+ const url=URL.createObjectURL(f);
+ try{const im=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
+  const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.round(im.naturalWidth*k),h=Math.round(im.naturalHeight*k);
+  const cv=document.createElement("canvas");cv.width=w;cv.height=h;const x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);
+  const blob=await new Promise(res=>cv.toBlob(res,"image/jpeg",.86));if(!blob)throw 0;return{blob,ext:"jpg"}}
+ catch(_){if(okType)return{blob:f,ext:f.type==="image/jpeg"?"jpg":f.type.split("/")[1]};throw{message:"That picture couldn't be read. Try a JPG or PNG."}}
+ finally{URL.revokeObjectURL(url)}}
+const assets={
+ upload:async f=>{await loaded;if(!OWN)throw{message:"sign in on Live settings first."};const {blob,ext}=await shrink(f);
+  const id=Date.now().toString(36)+Math.random().toString(36).slice(2,7)+"."+ext,data=b64e(new Uint8Array(await blob.arrayBuffer()));
+  await enqueue(async()=>{const r=await gh("/contents/media/"+id,{method:"PUT",body:JSON.stringify({message:"Add picture "+id,content:data,branch:BR})});if(!r.ok)throw ghErr(r)});
+  BLOBS[id]=URL.createObjectURL(blob);return{id,url:BLOBS[id]}},
+ delete:async id=>{if(!OWN||!/^[\w.-]+$/.test(id||""))return;await enqueue(async()=>{const r=await gh("/contents/media/"+id+"?ref="+BR);if(!r.ok)return;const j=await r.json();await gh("/contents/media/"+id,{method:"DELETE",body:JSON.stringify({message:"Remove picture "+id,sha:j.sha,branch:BR})})})}};
+
+/* ---- Claude API with the owner's own key ---- */
+const aiCode=(st,m)=>st===401||st===403?{code:"bad_key"}:/credit balance|billing/i.test(m)?{code:"no_credit"}:st===429||st===529||st>=500?{code:"rate_limited"}:/too long|too large|context/i.test(m)?{code:"prompt_too_large"}:/image/i.test(m)?{code:"image_rejected"}:/model/i.test(m)?{code:"bad_model"}:{code:"api_error"};
+async function ai(prompt,o={},json){
+ const key=ls.g(K_AI);if(!key)throw{code:"not_granted"};
+ const content=[];
+ for(const im of (o.images||[])){let b=im;if(!(b instanceof Blob))continue;if(b.size>3.5e6||!/^image\/(jpeg|png|webp|gif)$/.test(b.type))b=(await shrink(b,1600,true)).blob;content.push({type:"image",source:{type:"base64",media_type:b.type,data:b64e(new Uint8Array(await b.arrayBuffer()))}})}
+ content.push({type:"text",text:String(prompt)});
+ const tier=o.modelTier==="quick"?"quick":"default",stream=typeof o.onText==="function";
+ const body={model:MODEL[tier],max_tokens:json?8000:(tier==="quick"?1500:4000),messages:[{role:"user",content}],stream};
+ if(json)body.system="Reply with one valid JSON value and nothing else: no markdown, no code fences, no commentary before or after it.";
+ let r;try{r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",signal:o.signal,headers:{"content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify(body)})}
+ catch(e){throw e&&e.name==="AbortError"?{code:"cancelled"}:{code:"network"}}
+ if(!r.ok){let m="";try{const j=await r.json();m=j&&j.error&&j.error.message||""}catch(_){}throw aiCode(r.status,m)}
+ let text="",stop="";
+ try{
+  if(stream){const rd=r.body.getReader(),dec=new TextDecoder();let buf="";
+   for(;;){const {done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
+    while((i=buf.indexOf("\n\n"))>=0){const chunk=buf.slice(0,i);buf=buf.slice(i+2);const line=chunk.split("\n").find(l=>l.startsWith("data:"));if(!line)continue;let ev;try{ev=JSON.parse(line.slice(5))}catch(_){continue}
+     if(ev.type==="content_block_delta"&&ev.delta&&ev.delta.type==="text_delta"){text+=ev.delta.text;try{o.onText({text})}catch(_){}}
+     else if(ev.type==="message_delta"&&ev.delta&&ev.delta.stop_reason)stop=ev.delta.stop_reason;
+     else if(ev.type==="error")throw aiCode(529,ev.error&&ev.error.message||"")}}}
+  else{const j=await r.json();text=(j.content||[]).filter(c=>c.type==="text").map(c=>c.text).join("");stop=j.stop_reason||""}}
+ catch(e){if(e&&e.name==="AbortError")throw{code:"cancelled"};throw e&&e.code?e:{code:"network"}}
+ if(stop==="refusal")throw{code:"refused"};
+ if(!text.trim())throw{code:"empty_completion"};
+ return text}
+const parseJ=t=>{const s=t.trim().replace(/^```(?:json)?\s*/i,"").replace(/\s*```$/,"");try{return JSON.parse(s)}catch(_){}const a=s.search(/[\[{]/),b=Math.max(s.lastIndexOf("}"),s.lastIndexOf("]"));if(a>=0&&b>a){try{return JSON.parse(s.slice(a,b+1))}catch(_){}}throw{code:"invalid_json"}};
+const sample=async(p,o={})=>({text:await ai(p,o,false)});
+sample.json=async(p,o={})=>parseJ(await ai(p,o,true));
+sample.limits=async()=>({images:true});
+
+const downloads={save:async({filename,data})=>{const a=document.createElement("a");a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));a.download=filename||"download";document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}};
+
+window.claude={live:true,use:async n=>{await loaded;
+ if(n==="db")return db;if(n==="user")return user;if(n==="downloads")return downloads;
+ if(n==="assets"){if(!OWN)throw{code:"not_granted"};return assets}
+ if(n==="sample"){if(!(OWN&&ls.g(K_AI)))throw{code:"not_granted"};return sample}
+ throw{code:"not_declared"}}};
+
+/* ---- contact form: FormSubmit sends each message to the owner's inbox ---- */
+async function sendForm(d,to){
+ const dest=String(settings().form||to||"").trim();
+ if(!/^[^\s@\/]+@[^\s@\/]+\.[^\s@\/]+$/.test(dest)&&!/^[A-Za-z0-9]{12,}$/.test(dest))throw{message:"no_dest"};
+ const r=await fetch("https://formsubmit.co/ajax/"+dest,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},
+  body:JSON.stringify({name:d.name,email:d.email,topic:d.topic,message:d.message,_subject:"Website message: "+d.topic+" from "+d.name,_replyto:d.email,_template:"table",_captcha:"false"})});
+ let j={};try{j=await r.json()}catch(_){}
+ if(!r.ok||String(j.success)!=="true")throw{message:j.message||"failed",activation:/activat/i.test(j.message||"")};
+ return j}
+
+/* ---- visitor stats (GoatCounter); the owner's own visits are skipped ---- */
+let lastPath=null;
+const count=()=>{const m=location.hash.match(/^#\/work\/([\w-]+)/),p=m?"/work/"+m[1]:"/";if(p===lastPath||!window.goatcounter||!goatcounter.count)return;lastPath=p;try{goatcounter.count({path:p,title:document.title})}catch(_){}};
+function stats(){const code=String(settings().stats||"").trim().toLowerCase();if(!/^[a-z0-9-]{2,50}$/.test(code)||OWN||ls.g("skipgc")==="t"||document.getElementById("gcs"))return;
+ window.goatcounter={no_onload:true};const s=document.createElement("script");s.id="gcs";s.async=true;s.src="https://gc.zgo.at/count.js";s.dataset.goatcounter="https://"+code+".goatcounter.com/count";s.onload=()=>{count();addEventListener("hashchange",count)};document.head.append(s)}
+
+/* ---- Live settings panel ---- */
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let P=null,lastF=null;
+function lenis(on){try{if(typeof LEN!=="undefined"&&LEN)on?LEN.start():LEN.stop()}catch(_){}}
+function panel(){
+ if(!P){P=document.createElement("div");P.className="mod";P.id="lvp";P.hidden=true;P.setAttribute("data-lenis-prevent","");
+  P.innerHTML='<div class="mod-in lv" role="dialog" aria-modal="true" aria-labelledby="lvt" tabindex="-1"><h2 id="lvt">Live site settings</h2><div id="lvb-in"></div><div class="lv-f"><button class="pill" type="button" id="lvx">Close</button></div></div>';
+  document.body.append(P);
+  P.addEventListener("click",e=>{if(e.target===P||e.target.id==="lvx")closeP()});
+  P.addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropagation();closeP()}});
+  P.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-act]");if(b&&b.type!=="submit")onAct(e)});
+  P.addEventListener("submit",e=>{e.preventDefault();onAct({target:e.target.querySelector("[data-act]")})})}
+ const s=settings(),aiOn=!!ls.g(K_AI),mail=(String(window.__mailOf&&__mailOf()||"")).trim(),code=esc(s.stats);
+ const probl={expired:"Your GitHub key has stopped working. It may have expired. Create a new one below.",wrong:"That GitHub key belongs to a different account. Create one while signed in as "+OWNER+".",bad:"Your GitHub key didn't work. Create a new one below.",offline:"GitHub couldn't be reached. Check your connection and reload the page."}[ghProblem]||"";
+ let h="";
+ if(!OWN){
+  h+=`<section><h3>Sign in to edit</h3><p>Sign in with a GitHub key so you can edit this site in this browser. The key stays in this browser only, and you can sign out any time.</p>${probl?`<p class="lv-err">${esc(probl)}</p>`:""}
+   <ol class="lv-ol"><li><a class="pill" href="${TOKEN_URL}" target="_blank" rel="noopener">Create a key on GitHub</a></li><li>On GitHub, under <b>Repository access</b>, choose <b>Only select repositories</b> and pick <b>${REPO}</b>. Check that <b>Contents</b> says <b>Read and write</b>, then click <b>Generate token</b> and copy it.</li><li>Paste it here.</li></ol>
+   <form class="lv-row" novalidate><label for="lv-gh" class="vh">GitHub key</label><input id="lv-gh" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…"><button class="pill am" type="submit" data-act="gh">Sign in</button></form><p class="lv-err" id="lv-ghe" role="alert" hidden></p></section>`;
+ }else{
+  h+=`<section><h3>Editing</h3><p>Signed in as <b>${esc(LOGIN||OWNER)}</b> in this browser. Use <b>Edit content</b> at the bottom right to change your site. Visitors see your changes about a minute after you save.</p><div class="lv-row"><button class="pill" type="button" data-act="out">Sign out in this browser</button></div></section>
+  <section><h3>Writing with Claude <span class="lv-o">Optional</span></h3><p>The CV studio, Write with Claude and Ask Dot use your own Claude API key. Use is billed to your Claude Console account. The key stays in this browser only.</p>
+   ${aiOn?`<p class="lv-ok">Your key is saved in this browser.</p><div class="lv-row"><button class="pill" type="button" data-act="aioff">Remove the key</button></div>`:`<p><a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">Get a key in the Claude Console</a>, then paste it here.</p><form class="lv-row" novalidate><label for="lv-ai" class="vh">Claude API key</label><input id="lv-ai" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…"><button class="pill am" type="submit" data-act="ai">Save key</button></form><p class="lv-err" id="lv-aie" role="alert" hidden></p>`}</section>
+  <section><h3>Visitor stats</h3><p>Counts visits without cookies. Create a free account at <a href="https://www.goatcounter.com/signup" target="_blank" rel="noopener">goatcounter.com</a> and use this code. Your own visits from this browser aren't counted.</p>
+   <form class="lv-row" novalidate><label for="lv-gc" class="vh">GoatCounter code</label><input id="lv-gc" value="${code}" autocomplete="off" spellcheck="false"><button class="pill" type="submit" data-act="gc">Save code</button>${code?`<a class="pill" href="https://${code}.goatcounter.com" target="_blank" rel="noopener">Open my stats</a>`:""}</form><p class="lv-err" id="lv-gce" role="alert" hidden></p></section>
+  <section><h3>Contact form</h3><p>Messages from your site go to <b>${esc(s.form||mail||"your Email link")}</b>. The first one sends you an email from FormSubmit asking you to activate the form. Click <b>Activate Form</b> in it once.</p>
+   <div class="lv-row"><button class="pill" type="button" data-act="test">Send a test message</button></div><p class="lv-ok" id="lv-tm" role="status" hidden></p>
+   <details class="lv-d"><summary>Hide my email from bots</summary><p>After you activate, FormSubmit can give you a random address to use instead of your email. Paste it here. Leave it empty to use your Email link.</p><form class="lv-row" novalidate><label for="lv-fa" class="vh">FormSubmit random address</label><input id="lv-fa" value="${esc(s.form)}" autocomplete="off" spellcheck="false"><button class="pill" type="submit" data-act="fa">Save</button></form></details></section>`;
+ }
+ P.querySelector("#lvb-in").innerHTML=h;return P}
+function openP(){lastF=document.activeElement;panel().hidden=false;lenis(false);const f=P.querySelector("input,button,a");f&&f.focus()}
+function closeP(){if(!P)return;P.hidden=true;lenis(true);if(/[?&]owner\b/.test(location.search)){const q=new URLSearchParams(location.search);q.delete("owner");const t=q.toString().replace(/=(&|$)/g,"$1");history.replaceState(null,"",location.pathname+(t?"?"+t:"")+location.hash)}lastF&&lastF.focus&&lastF.focus({preventScroll:true})}
+const say=(id,m,ok)=>{const e=P.querySelector("#"+id);if(!e)return;e.textContent=m;e.hidden=!m;if(ok!=null)e.className=ok?"lv-ok":"lv-err"};
+async function onAct(e){const b=e.target&&e.target.closest&&e.target.closest("[data-act]");if(!b||b.disabled)return;const act=b.dataset.act,was=b.textContent;
+ const busy=t=>{b.disabled=true;b.textContent=t};const done=()=>{b.disabled=false;b.textContent=was};
+ if(act==="gh"){const v=P.querySelector("#lv-gh").value.trim();if(!v)return say("lv-ghe","Paste your GitHub key first.");busy("Checking…");ls.s(K_GH,v);
+  let p="";try{p=await checkToken()}catch(_){p="offline"}
+  if(p){ls.s(K_GH,null);done();return say("lv-ghe",{expired:"GitHub didn't accept that key. Copy it again and paste the whole key.",wrong:"That key belongs to a different GitHub account. Sign in to GitHub as "+OWNER+" and create it there.",offline:"GitHub couldn't be reached. Check your connection and try again."}[p]||"GitHub didn't accept that key.")}
+  ls.s("skipgc","t");b.textContent="Signed in. Reloading…";location.reload();return}
+ if(act==="out"){ls.s(K_GH,null);ls.s(K_AI,null);location.reload();return}
+ if(act==="ai"){const v=P.querySelector("#lv-ai").value.trim();if(!/^sk-ant-\S{10,}$/.test(v))return say("lv-aie","That doesn't look like a Claude API key. It starts with sk-ant-.");busy("Checking…");
+  try{const r=await fetch("https://api.anthropic.com/v1/models?limit=1",{headers:{"x-api-key":v,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"}});if(r.status===401||r.status===403){done();return say("lv-aie","Claude didn't accept that key. Copy it again from the Claude Console.")}}catch(_){}
+  ls.s(K_AI,v);b.textContent="Saved. Reloading…";location.reload();return}
+ if(act==="aioff"){ls.s(K_AI,null);location.reload();return}
+ if(act==="gc"){const v=P.querySelector("#lv-gc").value.trim().toLowerCase();if(v&&!/^[a-z0-9-]{2,50}$/.test(v))return say("lv-gce","Use only letters, numbers and dashes, like the code you picked on GoatCounter.");busy("Saving…");
+  try{await save("live/settings",{...(C["live/settings"]||{}),stats:v});done();panel()}catch(er){done();say("lv-gce","Couldn't save: "+(er.message||"try again."))}return}
+ if(act==="fa"){const v=P.querySelector("#lv-fa").value.trim();busy("Saving…");try{await save("live/settings",{...(C["live/settings"]||{}),form:v});done();panel()}catch(er){done();alertP(er)}return}
+ if(act==="test"){busy("Sending…");try{await sendForm({name:"Website test",email:"no-reply@"+REPO,topic:"A test",message:"This is a test from your website's Live settings. If it arrived, your contact form works."},window.__mailOf&&__mailOf());done();say("lv-tm","Sent. Check your inbox.",true)}
+  catch(er){done();say("lv-tm",er.activation?"FormSubmit sent you an email to activate the form. Click Activate Form in it, then send another test.":er.message==="no_dest"?"Add an Email link in your Contact section first.":"It didn't send. Check your connection and try again.",!!er.activation)}return}}
+function alertP(er){const n=P.querySelector(".lv-f");const p=document.createElement("p");p.className="lv-err";p.textContent="Couldn't save: "+(er.message||"try again.");n.before(p);setTimeout(()=>p.remove(),6000)}
+
+window.LIVE_RT={owner:()=>OWN,sendForm,openPanel:openP,ready:loaded};
+
+loaded.then(()=>{
+ stats();
+ const go=()=>{const bar=document.getElementById("edbar");
+  if(OWN&&bar&&!document.getElementById("lvb")){const b=document.createElement("button");b.className="pill";b.type="button";b.id="lvb";b.textContent="Live settings";b.addEventListener("click",openP);bar.prepend(b)}
+  if(/[?&]owner\b/.test(location.search)||(ls.g(K_GH)&&ghProblem&&ghProblem!=="offline"))openP()};
+ document.readyState==="loading"?document.addEventListener("DOMContentLoaded",go):go()});
+})();
+</script><!--/LIVE-RT-->
 <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
 <script>
 {
@@ -1220,7 +1437,7 @@ const D={work:WORK,miles:MILES.map(t=>({t})),projects:PROJECTS,beyond:BEYOND.map
  faq:[{q:"Where are you from?",a:"Wamena, in the Baliem Valley in the highlands of Papua, Indonesia. Today I'm in Arizona."},{q:"What do you do?",a:"I'm an Assistant Manager in outbound operations at a manufacturer: logistics, shipment coordination and keeping production, warehouse and trucks in sync."},{q:"What did you study?",a:"A Master of Science in Technology at Arizona State University, specializing in Management of Technology."},{q:"What are you building?",a:"Smart Warehouse, a barcode, Excel and VBA system for tracking pallets and building shipments. I'm also exploring an affordable radiative cooling coating for hot places."},{q:"What are you open to?",a:"Meaningful conversations, new ideas, professional opportunities and collaborations, especially in operations, technology and new ventures."}],
  now:[{l:"Working",v:"Assistant Manager, outbound operations"},{l:"Building",v:"Smart Warehouse: barcodes, Excel and VBA"},{l:"Exploring",v:"Affordable radiative cooling"},{l:"Reading",v:"Business, nonfiction and technology"},{l:"Playing",v:"Padel"},{l:"Learning",v:"New tools, new skills, new languages"}]};
 const ROOMS=["Wamena","Arizona","Work","Life"];
-D.links=[];D.music=[];D.recs=[];D.notes=[];
+D.links=[{k:"Email",v:"muhammadluthfidzulfikar@gmail.com"}];D.music=[];D.recs=[];D.notes=[];
 D.skills=[{g:"Operations",items:["Outbound logistics","Shipment coordination","Warehouse operations","Inventory and asset management","Production and manufacturing","Process improvement"]},{g:"Business",items:["Business development","Customer relationships (CRM)","Sales","Marketing and branding"]},{g:"Tools",items:["Microsoft Excel","VBA","Barcode and serial traceability","Inventory systems","Process mapping"]},{g:"Study",items:["Management of Technology, M.S., Arizona State University"]}];
 const LINK_KINDS=["Email","LinkedIn","Instagram","Spotify","WhatsApp","GitHub","Website"];
 function linkHref(l){const v=String(l&&l.v||"").trim(),k=l&&l.k;if(!v)return null;const url=/^https:\/\/\S+$/i.test(v)?v:null,h=v.replace(/^@/,"").replace(/^(in\/)/i,"").replace(/\/+$/,""),okH=/^[A-Za-z0-9._-]{1,60}$/.test(h);
@@ -1233,7 +1450,7 @@ function linkHref(l){const v=String(l&&l.v||"").trim(),k=l&&l.k;if(!v)return nul
   default:return url}}
 const LINKERR={Email:"Enter an email address, like name@domain.com.",Spotify:"Paste your Spotify link. In Spotify, choose Share, then Copy link.",Website:"Enter the full address, starting with https://.",WhatsApp:"Enter your number with the country code."};
 const songHref=x=>{const u=String(x&&x.u||"").trim();return /^https:\/\/open\.spotify\.com\//i.test(u)?u:null};
-const mailOf=()=>{const l=D.links.find(x=>x.k==="Email"&&linkHref(x));return l?l.v.trim():""};
+const mailOf=()=>{const l=D.links.find(x=>x.k==="Email"&&linkHref(x));return l?l.v.trim():""};window.__mailOf=mailOf;
 D.gallery=[
  {sk:"taxi",t:"Uncle's taxi",room:"Wamena",place:"Wamena, Papua",year:"",note:"I helped wash it, and earned a small commission: my uang jajan for school.",alt:"Ink sketch of a minibus taxi with soap bubbles, mountains behind."},
  {sk:"rice",t:"Nasi kuning",room:"Wamena",place:"Wamena, Papua",year:"",note:"The yellow rice I still miss from home.",alt:"Ink sketch of a cone of yellow rice on a plate."},
@@ -1249,7 +1466,7 @@ const SKETCH={
  pallets:'<path d="M14 232h212"/><path d="M24 230v-30h24v30zM24 215h24"/><path d="M52 230v-30h24v30zM52 215h24"/><path d="M80 230v-30h24v30zM80 215h24"/><path d="M108 230v-30h24v30zM108 215h24"/><path d="M136 230v-30h24v30zM136 215h24"/><path d="M164 230v-30h24v30zM164 215h24"/><path d="M192 230v-30h24v30zM192 215h24"/><path d="M24 198v-30h24v30zM24 183h24"/><path d="M52 198v-30h24v30zM52 183h24"/><path d="M80 198v-30h24v30zM80 183h24"/><path d="M108 198v-30h24v30zM108 183h24"/><path d="M136 198v-30h24v30zM136 183h24"/><path d="M164 198v-30h24v30zM164 183h24"/><path d="M192 198v-30h24v30zM192 183h24"/><path class="ac" d="M24 140h192M24 134v12M216 134v12"/>',
  padel:'<path d="M60 170q-44-44 0-90t90 0 0 90-90 0z"/><path d="M60 170l-38 44"/><circle cx="86" cy="110" r="4"/><circle cx="110" cy="100" r="4"/><circle cx="104" cy="128" r="4"/><circle cx="128" cy="120" r="4"/><circle class="ac" cx="186" cy="70" r="16"/><path class="ac" d="M174 60q12 8 24 0M174 80q12-8 24 0"/><path d="M14 236h212M120 236v-40"/>',
  next:'<path d="M20 240q60-20 50-70t70-50 40-60"/><path d="M28 240q60-20 50-70t70-50 40-60" stroke-dasharray="4 10"/><circle class="fl" cx="186" cy="52" r="16"/><path d="M60 236h-40"/>'};
-const gpic=(it,big)=>it.img?`<img src="/_blob/${esc(it.img)}" alt="${esc(it.alt||it.t)}" ${big?"":'loading="lazy"'} onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'miss',textContent:'This picture could not be loaded.'}))">`:`<svg class="sk" viewBox="0 0 240 280" role="img" aria-label="${esc(it.alt||it.t)}">${SKETCH[it.sk]||""}</svg>`;
+const gpic=(it,big)=>it.img?`<img src="${esc(bsrc(it.img))}" alt="${esc(it.alt||it.t)}" ${big?"":'loading="lazy"'} onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'miss',textContent:'This picture could not be loaded.'}))">`:`<svg class="sk" viewBox="0 0 240 280" role="img" aria-label="${esc(it.alt||it.t)}">${SKETCH[it.sk]||""}</svg>`;
 let ROOM="All",ASSETS=null;
 function renderGallery(){const rooms=["All",...ROOMS.filter(r=>D.gallery.some(g=>g.room===r))];if(!rooms.includes(ROOM))ROOM="All";
  $("#rooms").innerHTML=rooms.map(r=>`<button type="button" data-r="${esc(r)}" aria-pressed="${r===ROOM}">${r==="All"?"All rooms":esc(r)}</button>`).join("");
@@ -1287,7 +1504,7 @@ const artSvg=i=>`<svg viewBox="0 0 400 280" preserveAspectRatio="xMidYMid slice"
 
 /* ================= PAGES ================= */
 const COVS=['<path d="M20 214h360"/><path d="M52 212v-28h36v28zM52 202h36"/><path d="M52 180v-28h36v28zM52 170h36"/><path d="M94 212v-28h36v28zM94 202h36"/><path d="M94 180v-28h36v28zM94 170h36"/><path d="M136 212v-28h36v28zM136 202h36"/><path d="M136 180v-28h36v28zM136 170h36"/><path d="M178 212v-28h36v28zM178 202h36"/><path d="M178 180v-28h36v28zM178 170h36"/><path d="M220 212v-28h36v28zM220 202h36"/><path d="M220 180v-28h36v28zM220 170h36"/><path d="M262 212v-28h36v28zM262 202h36"/><path d="M262 180v-28h36v28zM262 170h36"/><path d="M304 212v-28h36v28zM304 202h36"/><path d="M304 180v-28h36v28zM304 170h36"/><path class="ac" d="M52 138v-10h294v10"/><path class="ac" d="M60 188v10M64 188v10M67 188v10M71 188v10M74 188v10"/><path d="M24 54h30l6 14H38l-4 18h-9z"/><path class="ac" d="M50 74l12 100" stroke-dasharray="3 8"/>', '<circle cx="70" cy="62" r="22"/><path d="M20 214h360"/><path d="M130 214v-72l86-54 86 54v72z"/><path class="ac" d="M124 146l92-58 92 58"/><path d="M98 80l66 36M92 96l58 40"/><path class="ac" d="M256 96q7-14 0-28t0-28M280 112q7-14 0-28t0-28"/><path d="M196 214v-40h40v40"/>', '<path d="M20 214h360"/><g transform="translate(60 46) skewX(-22)"><path d="M0 0h48v30h-48z"/><path d="M54 0h48v30h-48z"/><path d="M108 0h48v30h-48z"/><path d="M162 0h48v30h-48z"/><path d="M0 36h48v30h-48z"/><path d="M54 36h48v30h-48z"/><path d="M108 36h48v30h-48z"/><path d="M162 36h48v30h-48z"/><path d="M0 72h48v30h-48z"/><path d="M54 72h48v30h-48z"/><path d="M108 72h48v30h-48z"/><path d="M162 72h48v30h-48z"/></g><path class="ac" d="M86 154l-12 58M250 154l-12 58"/><path d="M300 212v-26h44v26zM300 196h44M304 186v-26h36v26z"/>', '<path d="M70 70L190 50"/><path d="M190 50L320 90"/><path d="M70 70L140 160"/><path d="M140 160L270 170"/><path d="M320 90L270 170"/><path d="M140 160L60 200"/><path d="M190 50L140 160"/><circle cx="70" cy="70" r="9"/><circle cx="190" cy="50" r="9"/><circle cx="320" cy="90" r="9"/><circle cx="140" cy="160" r="15" class="fl"/><circle cx="270" cy="170" r="9"/><circle cx="60" cy="200" r="9"/>'],COVALT=['Drawing of fourteen pallets in two rows, with a barcode scanner', 'Drawing of the sun shining on a cool roof', 'Drawing of solar panels and a stack of pallets', 'Drawing of connected points, like a small network'];
-const covSvg=p=>p.cov?`<img src="/_blob/${esc(p.cov)}" alt="${esc(p.cova||"")}" loading="lazy" width="800" height="480">`:`<svg class="sk" viewBox="0 0 400 240" role="img" aria-label="${esc(COVALT[+p.a||0]||COVALT[0])}">${COVS[+p.a||0]||COVS[0]}</svg>`;
+const covSvg=p=>p.cov?`<img src="${esc(bsrc(p.cov))}" alt="${esc(p.cova||"")}" loading="lazy" width="800" height="480">`:`<svg class="sk" viewBox="0 0 400 240" role="img" aria-label="${esc(COVALT[+p.a||0]||COVALT[0])}">${COVS[+p.a||0]||COVS[0]}</svg>`;
 const ordered=all=>D.projects.map((p,i)=>({p,i})).filter(x=>all||x.p.pub!=="Draft").sort((a,b)=>((a.p.pub==="Draft")-(b.p.pub==="Draft"))||((parseFloat(a.p.fo)||99)-(parseFloat(b.p.fo)||99))||a.i-b.i);
 function renderHome(){if(!$("#featc"))return;const o=ordered(),f=o[0],sel=o.slice(1,3);
  $("#featc").innerHTML=f?`<a class="fcard" href="#/work/${esc(f.p.id)}"><div class="cov">${covSvg(f.p)}</div><div><h2 class="big">${esc(f.p.t)}</h2><p class="lede">${esc(f.p.sum||"")}</p><p class="facts">${[["Category",f.p.c],["Status",f.p.s],["Year",f.p.yr]].filter(x=>x[1]).map(([a,b])=>`<span>${a}<b>${esc(b)}</b></span>`).join("")}</p><span class="pill am">Read the case study</span></div></a>`:"";
@@ -1500,7 +1717,7 @@ renderContent();
   const o=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("shown");o.unobserve(e.target)}}),{threshold:.25});hs.forEach(h=>o.observe(h))}
  /* portrait photo and public CV, from the page's data */
  let HERO={};const pimg=$("#pimg"),sketch=pimg.innerHTML;
- const paint=()=>{if(HERO.img){const im=new Image();im.alt="Portrait of Muhammad Luthfi Dzulfikar";im.src="/_blob/"+encodeURIComponent(HERO.img);im.onerror=()=>{pimg.innerHTML=sketch};pimg.textContent="";pimg.append(im)}else pimg.innerHTML=sketch;$("#pup").textContent=HERO.img?"Change photo":"Add your photo"};
+ const paint=()=>{if(HERO.img){const im=new Image();im.alt="Portrait of Muhammad Luthfi Dzulfikar";im.src=bsrc(HERO.img);im.onerror=()=>{pimg.innerHTML=sketch};pimg.textContent="";pimg.append(im)}else pimg.innerHTML=sketch;$("#pup").textContent=HERO.img?"Change photo":"Add your photo"};
  const isX=sn=>sn&&(typeof sn.exists==="function"?sn.exists():sn.exists);
  HEROSUB=db=>{db.doc("site/hero").onSnapshot(sn=>{HERO=isX(sn)?(sn.data()||{}):{};paint()},()=>{});
   db.doc("site/cvpub").onSnapshot(sn=>{const v=isX(sn)?sn.data():null;PUB=v&&v.res&&v.res.cv?v:null;onPub&&onPub()},()=>{})};
@@ -1655,11 +1872,20 @@ async function askReady(){try{ASK=await claude.use("sample");$("#askd").hidden=!
 /* ================= CONTACT ================= */
 {const m=$("#f-m"),c=$("#fcnt");const up=()=>{c.textContent=m.value.length+" / 2000"};m.addEventListener("input",up);up()}
 $("#ctl").addEventListener("click",e=>{const b=e.target.closest("[data-copy]");if(!b)return;const em=mailOf();navigator.clipboard.writeText(em).then(()=>{b.textContent="Copied"},()=>{b.textContent=em});setTimeout(()=>{b.textContent="Copy"},2400)});
-$("#cf").addEventListener("submit",e=>{e.preventDefault();const f=e.currentTarget,d=Object.fromEntries(new FormData(f)),er=$("#ferr"),ok=$("#fok");const miss=[];
+if(window.LIVE_RT){$("#fsb").textContent="Send message";$("#fsn").textContent="It comes straight to my inbox. Nothing is stored on this site."}
+$("#cf").addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget,d=Object.fromEntries(new FormData(f)),er=$("#ferr"),ok=$("#fok");const miss=[];
  if(!d.name.trim())miss.push("your name");if(!/^\S+@\S+\.\S+$/.test(d.email))miss.push("a valid email");if(!d.message.trim())miss.push("a message");
  if(miss.length){er.textContent="Please add "+miss.join(", ")+".";er.hidden=false;return}er.hidden=true;
- const to=mailOf();if(!to){er.textContent="This form isn't set up yet.";er.hidden=false;return}const body=`${d.message}\n\n${d.name}\n${d.email}`;ok.textContent="";{const p1=document.createElement("p");p1.textContent=`Your email app should now be open with your message. If it didn't open, copy your message and send it to ${to}.`;const cb=document.createElement("button");cb.type="button";cb.className="pill";cb.textContent="Copy my message";cb.onclick=()=>navigator.clipboard.writeText(body).then(()=>{cb.textContent="Copied"},()=>{cb.textContent="Copying isn't allowed here"});ok.append(p1,cb)}ok.hidden=false;
- try{location.href=`mailto:${to}?subject=${encodeURIComponent(d.topic+" from "+d.name)}&body=${encodeURIComponent(body)}`}catch(_){}});
+ const to=mailOf(),body=`${d.message}\n\n${d.name}\n${d.email}`;
+ const mailto=note=>{if(!to){er.textContent="This form isn't set up yet.";er.hidden=false;return}ok.textContent="";const p1=document.createElement("p");p1.textContent=(note?note+" ":"")+`Your email app should now be open with your message. If it didn't open, copy your message and send it to ${to}.`;const cb=document.createElement("button");cb.type="button";cb.className="pill";cb.textContent="Copy my message";cb.onclick=()=>navigator.clipboard.writeText(body).then(()=>{cb.textContent="Copied"},()=>{cb.textContent="Copying isn't allowed here"});ok.append(p1,cb);ok.hidden=false;
+  try{location.href=`mailto:${to}?subject=${encodeURIComponent(d.topic+" from "+d.name)}&body=${encodeURIComponent(body)}`}catch(_){}};
+ if(window.LIVE_RT){const b=$("#fsb");if(b.disabled)return;
+  const thanks=()=>{ok.textContent="";const p1=document.createElement("p");p1.textContent=`Thank you, ${d.name.trim().split(/\s+/)[0]}. Your message is on its way, and I'll reply to ${d.email.trim()}.`;ok.append(p1);ok.hidden=false;f.reset();$("#f-m").dispatchEvent(new Event("input"))};
+  if(d._honey){thanks();return}
+  b.disabled=true;b.textContent="Sending…";
+  try{await LIVE_RT.sendForm(d,to);thanks()}catch(x){mailto("It couldn't be sent from the site just now.")}
+  finally{b.disabled=false;b.textContent="Send message"}return}
+ mailto("")});
 
 /* ================= CONTENT EDITOR (owner only) ================= */
 let DB=null,CAN=false,busy=false,undoFn=null,tstT=0,edC=null,edI=-1;
@@ -1669,7 +1895,7 @@ $("#tstu").addEventListener("click",()=>{const f=undoFn;$("#tst").hidden=true;un
 async function persist(c){if(!DB)throw{message:"Saving needs you to be signed in on the page."};busy=true;try{await DB.doc("site/"+c).set({items:JSON.parse(JSON.stringify(D[c]))})}finally{busy=false}}
 async function commit(c,before,msg,undoable){renderContent();try{await persist(c);toast(msg,undoable?async()=>{D[c]=before;renderContent();try{await persist(c);toast("Restored.")}catch(e){toast("Couldn't restore: "+(e.message||"try again."))}}:null)}catch(e){D[c]=before;renderContent();toast("Couldn't save: "+(e.message||"try again."))}}
 const fieldHTML=(c,item)=>SCHEMA[c].f.map(([k,label,type,req,opts])=>{const id="ef-"+k,v=item?item[k]:undefined;
- if(type==="image"){IMGK=k;const pv=item&&item[k]?`<img src="/_blob/${esc(item[k])}" alt="">`:item&&item.sk?gpic(item,1):'<span class="miss">No picture yet</span>';return `<div><span style="font-size:14px;color:var(--mute)">${esc(label)}</span><div style="display:flex;gap:14px;align-items:center;margin-top:6px"><div class="pic" id="ef-prev" style="width:92px;aspect-ratio:4/5;border:1px solid var(--ln)">${pv}</div>${ASSETS?`<button class="pill" type="button" id="ef-repl">${item&&item[k]?"Replace picture":"Upload a picture"}</button><span id="ef-ist" style="font-size:13px;color:var(--mute)"></span>`:""}</div><input type="hidden" id="${id}" value="${esc(v||"")}"></div>`}
+ if(type==="image"){IMGK=k;const pv=item&&item[k]?`<img src="${esc(bsrc(item[k]))}" alt="">`:item&&item.sk?gpic(item,1):'<span class="miss">No picture yet</span>';return `<div><span style="font-size:14px;color:var(--mute)">${esc(label)}</span><div style="display:flex;gap:14px;align-items:center;margin-top:6px"><div class="pic" id="ef-prev" style="width:92px;aspect-ratio:4/5;border:1px solid var(--ln)">${pv}</div>${ASSETS?`<button class="pill" type="button" id="ef-repl">${item&&item[k]?"Replace picture":"Upload a picture"}</button><span id="ef-ist" style="font-size:13px;color:var(--mute)"></span>`:""}</div><input type="hidden" id="${id}" value="${esc(v||"")}"></div>`}
  if(type==="check")return `<label class="chk" for="${id}"><input id="${id}" type="checkbox" ${v?"checked":""}>${esc(label)}</label>`;
  if(type==="select")return `<label for="${id}">${esc(label)}<select id="${id}">${opts.map((o,j)=>{const num=k==="a"||k==="ic",val=num?j:o;const sel=num?(+v||0)===j:(v||opts[0])===o;return `<option value="${esc(val)}" ${sel?"selected":""}>${esc(o)}</option>`}).join("")}</select></label>`;
  let val=v;if(type==="lines")val=(v||[]).join("\n");if(type==="steps")val=(v||[]).map(x=>x.t+(x.d?": "+x.d:"")).join("\n");if(type==="csv")val=(v||[]).join(", ");
@@ -1734,8 +1960,8 @@ function aiOff(){SAMPLE=null;$("#ai").hidden=true;$("#edr").hidden=true}
 function aiReset(c,i){aiCtl&&aiCtl.abort();aiCtl=null;aiBefore=null;const box=$("#ai");box.hidden=!SAMPLE||c==="links"||c==="recs";if(!SAMPLE)return;box.open=i<0;$("#ai-n").value="";aiSay("");aiPhotoBtn()}
 const aiErr=e=>{const c=e&&e.code;
  if(["not_granted","sampling_disabled","not_declared","capability_disabled","capability_removed"].includes(c)){aiOff();toast("Claude isn't available on this page right now.");return ""}
- return {cancelled:"Stopped.",images_unavailable:"Claude can't look at photos here. The other buttons still work.",image_rejected:"Claude couldn't read that photo. Try a JPG or PNG.",rate_limited:e.reason==="usage_limit"?"You've reached your Claude usage limit for now. Try again later.":"Claude is busy. Try again in a minute.",session_expired:"Sign in to Claude again, then try once more.",refused:"Claude couldn't help with this one. Try different wording in the box.",invalid_json:"Claude's answer didn't come through properly. Try again.",empty_completion:"Claude didn't write anything. Add a little more in the box and try again.",prompt_too_large:"That's too much text for one go. Shorten your notes and try again."}[c]||"Something went wrong. Try again."};
-async function photoBlob(){const im=$("#ef-img"),id=im&&im.value;if(!id)return null;if(FILES[id])return FILES[id];try{const r=await fetch("/_blob/"+encodeURIComponent(id));if(r.ok){const b=await r.blob();if(/^image\//.test(b.type))return b}}catch(_){}return null}
+ return {cancelled:"Stopped.",images_unavailable:"Claude can't look at photos here. The other buttons still work.",image_rejected:"Claude couldn't read that photo. Try a JPG or PNG.",rate_limited:e.reason==="usage_limit"?"You've reached your Claude usage limit for now. Try again later.":"Claude is busy. Try again in a minute.",session_expired:"Sign in to Claude again, then try once more.",refused:"Claude couldn't help with this one. Try different wording in the box.",invalid_json:"Claude's answer didn't come through properly. Try again.",empty_completion:"Claude didn't write anything. Add a little more in the box and try again.",prompt_too_large:"That's too much text for one go. Shorten your notes and try again.",bad_key:"Your Claude API key didn't work. Check it in Live settings.",no_credit:"Your Claude Console account is out of credit. Add credit there, then try again.",bad_model:"Claude couldn't start. Tell Claude in your chat that the model name needs updating.",network:"Claude couldn't be reached. Check your connection and try again."}[c]||"Something went wrong. Try again."};
+async function photoBlob(){const im=$("#ef-img"),id=im&&im.value;if(!id)return null;if(FILES[id])return FILES[id];try{const r=await fetch(bsrc(id));if(r.ok){const b=await r.blob();if(/^image\//.test(b.type))return b}}catch(_){}return null}
 async function aiRun(act){if(!SAMPLE||aiCtl)return;const c=edC,cur=formNow(c),notes=$("#ai-n").value.trim();
  const hasText=aiFields(c).some(([k,,type])=>type!=="select"&&(cur[k]||"").trim());
  if(act==="draft"&&!notes&&!hasText)return aiSay("Write a few words in the box first, so Claude knows what this is about.");
@@ -1981,7 +2207,7 @@ ${g?"\"strong\": 3 to 5 sentences on his strongest selling points. \"gaps\": 0 t
   const shutV=()=>{v.hidden=true;if(!cs.classList.contains("open"))LEN&&LEN.start();lastV&&lastV.focus({preventScroll:true})};
   $("#cvv-x").addEventListener("click",shutV);v.addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropagation();shutV()}});
   $("#cvv-pdf").addEventListener("click",async e=>{const b=e.currentTarget,was=b.textContent;if(!pub)return;b.textContent="Preparing…";try{const blob=await makePdf(pub.res,pub.ct||"",pub.tpl||"pro"),name=fname("pdf",null);if(DLv)await DLv.save({filename:name,data:blob});else{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}}catch(er){const c=er&&er.code;if(c&&c!=="declined")toast(c==="host_unavailable"?"This app can't save files. Open the page in a browser to download.":"Couldn't download. Try again.");else if(!c)toast("Couldn't prepare the PDF. Check your connection and try again.")}finally{b.textContent=was}})}
- async function open(){if(!CAN)return;lastF=document.activeElement;box.hidden=false;LEN&&LEN.stop();$("#cvx").focus();load().then(()=>{if(!cur){cur=AUTO();render();renderHist()}else if(cur.auto){cur=AUTO();render()}uses()});$("#cvnote").hidden=!!(DB&&UID);if(!SAMPLE)say("Claude isn't available on this page right now, so the studio can't write CVs. Try reloading the page.");if(!DL){try{DL=await claude.use("downloads")}catch(_){DL=null}}}
+ async function open(){if(!CAN)return;lastF=document.activeElement;box.hidden=false;LEN&&LEN.stop();$("#cvx").focus();load().then(()=>{if(!cur){cur=AUTO();render();renderHist()}else if(cur.auto){cur=AUTO();render()}uses()});$("#cvnote").hidden=!!(DB&&UID);if(!SAMPLE)say(window.LIVE_RT?"To write CVs here, add your Claude API key in Live settings.":"Claude isn't available on this page right now, so the studio can't write CVs. Try reloading the page.");if(!DL){try{DL=await claude.use("downloads")}catch(_){DL=null}}}
  function close(){ctl&&ctl.abort();ctl=null;say("");saveM(true);box.hidden=true;if(location.hash==="#cv")history.replaceState(null,"",location.pathname+location.search);if(!cs.classList.contains("open"))LEN&&LEN.start();lastF&&lastF.focus({preventScroll:true})}
  $("#cvb").addEventListener("click",open);$("#hcvb").addEventListener("click",open);$("#cvx").addEventListener("click",close);
  box.addEventListener("keydown",e=>{if(e.key==="Escape"&&!e.target.closest("[data-p]")){e.stopPropagation();close()}});
