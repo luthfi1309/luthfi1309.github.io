@@ -909,6 +909,21 @@ input,select,textarea{border-bottom-color:var(--fld)}
 .upd li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;padding:12px 0;border-bottom:1px solid var(--ln);font-size:var(--fs-3)}
 .upd li a{color:var(--ink);text-underline-offset:3px}
 .upd time{color:var(--mute);font-size:var(--fs-2);white-space:nowrap}
+
+/* research fixes: phone header CV, later welcome note */
+@media(max-width:760px){
+ .navb{display:inline-flex;align-items:center;min-height:35px;box-sizing:border-box;padding:0 14px;border:1px solid var(--ln);border-radius:var(--r-pill);color:var(--ink);font-size:var(--fs-2)}
+ .navb:hover{border-color:var(--ink)}
+ .welcome{position:fixed;left:var(--pad);right:var(--pad);bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:19;box-shadow:var(--sh-2);visibility:hidden;opacity:0;transform:translateY(12px);transition:opacity var(--d-2),transform var(--d-2),visibility 0s linear var(--d-2)}
+ .welcome.later{visibility:visible;opacity:1;transform:none;transition:opacity var(--d-2),transform var(--d-2)}
+ .welcome.gone{visibility:hidden;opacity:0;transform:translateY(12px);transition:opacity var(--d-2),transform var(--d-2),visibility 0s linear var(--d-2)}
+ .nav{flex-wrap:nowrap}
+}
+@media(max-width:380px){
+ .navb{padding:0 10px}
+ .nav a.k{padding:8px 12px;margin-left:2px}
+}
+@media(max-width:359px){.navb{display:none}}
 </style>
 
 
@@ -939,7 +954,7 @@ input,select,textarea{border-bottom-color:var(--fld)}
      <p class="hi" data-i18n="hi">Halo, I'm <b>Luthfi</b>.</p>
      <h1 class="kin pgh" id="kin" tabindex="-1" aria-label="Muhammad Luthfi Dzulfikar"><span class="ln">MUHAMMAD</span><span class="ln">LUTHFI</span><span class="ln">DZULFIKAR</span></h1>
      <p class="roles" data-i18n="roles"><b>Operations</b><i>/</i><b>Technology</b><i>/</i><b>Business</b>, from Wamena, Papua.</p>
-     <div class="cta"><a class="pill am mag" href="#work" data-i18n="cta1">See my work</a><button class="pill mag" type="button" id="hcv" data-i18n="cta3">Download CV</button></div>
+     <div class="cta"><a class="pill am mag" href="#projects" data-i18n="cta1">See my work</a><button class="pill mag" type="button" id="hcv" data-i18n="cta3">Download CV</button></div>
      <p class="soc" id="hsoc" hidden></p>
     </div>
     <figure class="portrait" id="por">
@@ -2451,6 +2466,12 @@ function initGL(){
 
 requestAnimationFrame(frame);
 }
+</script>
+<script>
+/* research fix 7: on phones the welcome note appears after a few seconds,
+   unless the visitor has already scrolled or closed it */
+(()=>{const w=document.getElementById("welc");if(!w)return;
+ setTimeout(()=>{if(scrollY<=160&&!w.classList.contains("gone"))w.classList.add("later")},3500)})();
 </script>
 </body>
 </html>
