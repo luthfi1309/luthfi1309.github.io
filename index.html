@@ -925,20 +925,22 @@ input,select,textarea{border-bottom-color:var(--fld)}
 }
 @media(max-width:359px){.navb{display:none}}
 
-/* CV: Harvard template */
-.paper.tpl-hvd{font:400 14px/1.4 "Times New Roman",Times,serif;color:#000}
+/* CV: Harvard template. On screen the paper is a Letter page at 96 px per inch:
+   0.75 in margins (72 px), Times 11 pt (14.67 px) throughout, 13 pt lines (17.33 px) */
+.paper.tpl-hvd{box-sizing:border-box;aspect-ratio:8.5/11;padding:min(72px,8.82%);font:400 14.67px/17.33px "Times New Roman",Times,serif;color:#000}
 .paper.tpl-hvd header{text-align:center}
-.paper.tpl-hvd h1{font:700 19px/1.25 "Times New Roman",Times,serif;letter-spacing:0;color:#000;padding-bottom:4px;border-bottom:1px solid #000;margin:0 0 5px}
-.paper.tpl-hvd .ct{color:#000;font-size:13.5px}
-.paper.tpl-hvd h2{font:700 14.5px/1.3 "Times New Roman",Times,serif;color:#000;text-align:center;border:0;margin:16px 0 5px;padding:0;letter-spacing:0;text-transform:none}
-.paper.tpl-hvd .en{margin-bottom:9px}
+.paper.tpl-hvd h1{font:700 14.67px/17.33px "Times New Roman",Times,serif;letter-spacing:0;color:#000;padding-bottom:3px;border-bottom:1px solid #000;margin:0 0 5px}
+.paper.tpl-hvd .ct{color:#000;font-size:14.67px;line-height:17.33px;margin:0}
+.paper.tpl-hvd h2{font:700 14.67px/17.33px "Times New Roman",Times,serif;color:#000;text-align:center;border:0;margin:17.33px 0 0;padding:0;letter-spacing:0;text-transform:none}
+.paper.tpl-hvd .en{margin:0}
+.paper.tpl-hvd .en+.en{margin-top:17.33px}
 .paper.tpl-hvd .en-h{align-items:baseline}
 .paper.tpl-hvd .en-h b{font-weight:700}
 .paper.tpl-hvd .en-h span{color:#000;font-size:inherit}
 .paper.tpl-hvd .en-h .rg{white-space:normal}
-.paper.tpl-hvd ul{margin:1px 0 0;padding-left:24px}
-.paper.tpl-hvd li{margin-bottom:1px}
-.paper.tpl-hvd p{margin:0 0 2px}
+.paper.tpl-hvd ul{margin:0;padding-left:48px}
+.paper.tpl-hvd li{margin:0;padding-left:0}
+.paper.tpl-hvd p{margin:0}
 .paper.tpl-hvd p b{font-weight:700}
 .paper.tpl-hvd [data-ph]:empty::before{content:attr(data-ph);color:#6b7079;font-weight:400}
 .paper.tpl-hvd .en-h span:empty{white-space:normal;text-align:right}
@@ -2274,21 +2276,21 @@ ${g?"\"strong\": 3 to 5 sentences on his strongest selling points. \"gaps\": 0 t
   try{const ct=ctOf(cur),blob=kind==="docx"?await makeDocx(cur.res,ct,TPL):await makePdf(cur.res,ct,TPL);await DL.save({filename:fname(kind),data:blob});if(placeholders())toast("Saved. It still has [placeholders] marked in yellow; fill them in first.")}
   catch(e){const c=e&&e.code;if(c==="declined"){}else if(c==="rate_limited")toast("A download is already waiting for you to confirm.");else if(c==="host_unavailable")toast("This app can't save files. Open the page in a browser to download.");else if(c&&["unavailable","not_granted","capability_disabled","capability_removed","extension_not_enabled"].includes(c)){DL=null;toast("Downloads aren't available here. Use Copy as text instead.")}else toast(c?"Couldn't download. Try again.":"Couldn't load the file maker. Check your connection and try again.")}
   finally{btn.textContent=was;btn.disabled=false}}
- async function makeDocxH(r,ct){await need("docx","https://cdn.jsdelivr.net/npm/docx@9.16.2/dist/index.iife.js");const X=window.docx,cv=r.cv,L=HEADH[r.lang]||HEADH.en,F="Times New Roman",SZ=21;
+ async function makeDocxH(r,ct){await need("docx","https://cdn.jsdelivr.net/npm/docx@9.16.2/dist/index.iife.js");const X=window.docx,cv=r.cv,L=HEADH[r.lang]||HEADH.en,F="Times New Roman",SZ=22,LN=260;
   const R=(t,o={})=>new X.TextRun({text:t,font:F,size:o.size||SZ,bold:o.bold});
-  const P=(kids,o={})=>new X.Paragraph({children:kids,alignment:o.align,spacing:{before:o.before||0,after:o.after??0},tabStops:o.tabs,bullet:o.bullet,border:o.border,keepNext:o.keepNext,keepLines:true});
+  const P=(kids,o={})=>new X.Paragraph({children:kids,alignment:o.align,spacing:{before:o.before||0,after:o.after??0,line:LN,lineRule:X.LineRuleType.EXACT},tabStops:o.tabs,bullet:o.bullet,indent:o.indent,border:o.border,keepNext:o.keepNext,keepLines:true});
   const TAB=[{type:X.TabStopType.RIGHT,position:10080}],C=X.AlignmentType.CENTER;
   const row=(a,b,bold,o={})=>P([R(a||"",{bold}),...(b?[R("\t"+b)]:[])],{tabs:TAB,keepNext:true,...o});
-  const HD=t=>P([R(t,{bold:true,size:22})],{align:C,before:220,after:60,keepNext:true});
-  const BL=t=>P([R(t)],{bullet:{level:0}});
-  const k=[P([R(NAME,{bold:true,size:28})],{align:C,after:50,border:{bottom:{style:X.BorderStyle.SINGLE,size:6,color:"000000",space:3}}})];
+  const HD=t=>P([R(t,{bold:true})],{align:C,before:LN,keepNext:true});
+  const BL=t=>P([R(t)],{bullet:{level:0},indent:{left:720,hanging:360}});
+  const k=[P([R(NAME,{bold:true})],{align:C,after:80,border:{bottom:{style:X.BorderStyle.SINGLE,size:6,color:"000000",space:1}}})];
   const cl=ctParts(ct);if(cl.length)k.push(P([R(cl.join(" • "))],{align:C}));
-  const gap=i=>i?{before:120}:{};
+  const gap=i=>i?{before:LN}:{};
   if(cv.education.length){k.push(HD(L.education));cv.education.forEach((x,i)=>{if(x.school||x.place){k.push(row(x.school,x.place,true,gap(i)));k.push(row(x.degree,x.dates,false))}else k.push(row(x.degree,x.dates,false,gap(i)));if(x.details)k.push(P([R(x.details)]))})}
   if(cv.experience.length){k.push(HD(L.experience));cv.experience.forEach((x,i)=>{if(x.org||x.place){k.push(row(x.org,x.place,true,gap(i)));k.push(row(x.title,x.dates,true))}else k.push(row(x.title,x.dates,true,gap(i)));x.bullets.forEach(b=>k.push(BL(b)))})}
   if(cv.projects.length){k.push(HD(L.projects));cv.projects.forEach((x,i)=>{k.push(row(x.name,"",true,gap(i)));x.bullets.forEach(b=>k.push(BL(b)))})}
   const si=siRows(cv);if(si.length){k.push(HD(L.skills));si.forEach(x=>k.push(P([...(x.a?[R(x.a+": ",{bold:true})]:[]),R(x.b)])))}
-  const doc=new X.Document({creator:NAME,title:NAME+" CV",styles:{default:{document:{run:{font:F,size:SZ}}}},sections:[{properties:{page:{size:{width:12240,height:15840},margin:{top:864,bottom:864,left:1080,right:1080}}},children:k}]});
+  const doc=new X.Document({creator:NAME,title:NAME+" CV",styles:{default:{document:{run:{font:F,size:SZ}}}},sections:[{properties:{page:{size:{width:12240,height:15840},margin:{top:1080,bottom:1080,left:1080,right:1080}}},children:k}]});
   return X.Packer.toBlob(doc)}
  async function makeDocx(r=cur.res,ct=contact(),tpl=TPL){if(tpl==="hvd")return makeDocxH(r,ct);await need("docx","https://cdn.jsdelivr.net/npm/docx@9.16.2/dist/index.iife.js");const X=window.docx,cv=r.cv,L=heads(r.lang,tpl);
   const S={ats:{F:"Arial",H:"000000",G:"000000",rule:"000000"},pro:{F:"Calibri",H:"1F3B73",G:"5F6368",rule:"C9CED8"},cls:{F:"Georgia",H:"111111",G:"444444",rule:"111111"},mod:{F:"Calibri",H:"1F3B73",G:"5F6368",rule:"C9CED8"}}[tpl]||{};
@@ -2321,24 +2323,28 @@ ${g?"\"strong\": 3 to 5 sentences on his strongest selling points. \"gaps\": 0 t
   return X.Packer.toBlob(doc)}
  const safe=t=>String(t).replace(/[\u2018\u2019]/g,"'").replace(/[\u201C\u201D]/g,'"').replace(/[\u2013\u2014]/g,"-").replace(/\u2026/g,"...").replace(/[\u2022\u00B7]/g,"-").replace(/[^\x00-\xFF]/g,"");
  async function makePdfH(r,ct){await need("jspdf","https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js");
+  /* Harvard: Letter, equal 0.75 in margins, Times 11 pt throughout, single spacing,
+     a blank line before each heading and between entries, bullets at 0.25 in with text at 0.5 in */
   const doc=new window.jspdf.jsPDF({unit:"pt",format:"letter"}),cv=r.cv,L=HEADH[r.lang]||HEADH.en,F="times";
-  const W=612,HH=792,MT=50,MB=50,X0=54,CW=W-108,FS=10.5,LH=12.9;let y=MT;
+  const W=612,HH=792,M=54,X0=M,CW=W-2*M,FS=11,LH=13;let y=M;
   doc.setProperties({title:NAME+" CV",author:NAME});doc.setTextColor(0,0,0);doc.setDrawColor(0,0,0);doc.setFillColor(0,0,0);
-  const font=(st,sz=FS)=>{doc.setFont(F,st);doc.setFontSize(sz)};
-  const room=h=>{if(y+h>HH-MB){doc.addPage();y=MT}};
-  const center=(t,st,sz)=>{font(st,sz);doc.splitTextToSize(safe(t),CW).forEach(l=>{room(sz*1.25);doc.text(l,W/2,y+sz,{align:"center"});y+=sz*1.25})};
-  center(NAME,"bold",14);y+=2;doc.setLineWidth(.75);doc.line(X0,y,X0+CW,y);y+=5;
+  const font=st=>{doc.setFont(F,st);doc.setFontSize(FS)};
+  const room=h=>{if(y+h>HH-M){doc.addPage();y=M}};
+  const base=()=>y+FS-1.5;
+  const center=(t,st)=>{font(st);doc.splitTextToSize(safe(t),CW).forEach(l=>{room(LH);doc.text(l,W/2,base(),{align:"center"});y+=LH})};
+  center(NAME,"bold");y+=2.5;doc.setLineWidth(.6);doc.line(X0,y,X0+CW,y);y+=4;
   const cl=ctParts(ct).map(safe).filter(Boolean);
-  if(cl.length){font("normal");const G=17,ws=cl.map(t=>doc.getTextWidth(t)),tot=ws.reduce((a,b)=>a+b,0)+G*(cl.length-1);
-   if(tot<=CW){let x=W/2-tot/2;cl.forEach((t,i)=>{doc.text(t,x,y+FS);x+=ws[i];if(i<cl.length-1){doc.circle(x+G/2,y+FS-3.4,1.15,"F");x+=G}});y+=LH}else center(cl.join(" - "),"normal",FS)}
-  const HD=t=>{room(LH*3+12);y+=9;center(t,"bold",11);y+=2};
-  const row=(a,b,bold)=>{font("normal");const bw=b?doc.getTextWidth(safe(b))+14:0;font(bold?"bold":"normal");const ls=a?doc.splitTextToSize(safe(a),CW-bw):[""];room(LH*ls.length);const y0=y;ls.forEach(l=>{doc.text(l,X0,y+FS);y+=LH});if(b){font("normal");doc.text(safe(b),X0+CW,y0+FS,{align:"right"})}};
-  const BL=t=>{font("normal");const ls=doc.splitTextToSize(safe(t),CW-18);room(LH*Math.min(ls.length,2));doc.circle(X0+8,y+FS-3.5,1.3,"F");ls.forEach(l=>{room(LH);doc.text(l,X0+18,y+FS);y+=LH})};
-  const PL=t=>{font("normal");doc.splitTextToSize(safe(t),CW).forEach(l=>{room(LH);doc.text(l,X0,y+FS);y+=LH})};
-  const LBL=(a,b)=>{const lab=a?safe(a)+":":"";font("bold");const lw=lab?doc.getTextWidth(lab)+3.4:0;font("normal");const out=[];let cur="",max=CW-lw;
+  if(cl.length){font("normal");const G=16,ws=cl.map(t=>doc.getTextWidth(t)),tot=ws.reduce((a,b)=>a+b,0)+G*(cl.length-1);
+   if(tot<=CW){let x=W/2-tot/2;cl.forEach((t,i)=>{doc.text(t,x,base());x+=ws[i];if(i<cl.length-1){doc.circle(x+G/2,base()-3.5,1.15,"F");x+=G}});y+=LH}else center(cl.join(" - "),"normal")}
+  const blank=()=>{y+=LH};
+  const HD=t=>{room(LH*4);blank();center(t,"bold")};
+  const row=(a,b,bold)=>{font("normal");const bw=b?doc.getTextWidth(safe(b))+14:0;font(bold?"bold":"normal");const ls=a?doc.splitTextToSize(safe(a),CW-bw):[""];room(LH*ls.length);const y0=y;ls.forEach(l=>{doc.text(l,X0,y+FS-1.5);y+=LH});if(b){font("normal");doc.text(safe(b),X0+CW,y0+FS-1.5,{align:"right"})}};
+  const BL=t=>{font("normal");const ls=doc.splitTextToSize(safe(t),CW-36);room(LH*Math.min(ls.length,2));doc.circle(X0+20,base()-3.6,1.35,"F");ls.forEach(l=>{room(LH);doc.text(l,X0+36,base());y+=LH})};
+  const PL=t=>{font("normal");doc.splitTextToSize(safe(t),CW).forEach(l=>{room(LH);doc.text(l,X0,base());y+=LH})};
+  const LBL=(a,b)=>{const lab=a?safe(a)+":":"";font("bold");const lw=lab?doc.getTextWidth(lab)+3.5:0;font("normal");const out=[];let cur="",max=CW-lw;
    safe(b).split(/\s+/).filter(Boolean).forEach(w=>{const t=cur?cur+" "+w:w;if(!cur||doc.getTextWidth(t)<=max)cur=t;else{out.push(cur);cur=w;max=CW}});out.push(cur);
-   out.forEach((l,i)=>{room(LH);if(i===0&&lab){font("bold");doc.text(lab,X0,y+FS);font("normal");doc.text(l,X0+lw,y+FS)}else doc.text(l,X0,y+FS);y+=LH})};
-  const gap=i=>{if(i)y+=5;room(LH*2)};
+   out.forEach((l,i)=>{room(LH);if(i===0&&lab){font("bold");doc.text(lab,X0,base());font("normal");doc.text(l,X0+lw,base())}else doc.text(l,X0,base());y+=LH})};
+  const gap=i=>{if(i)blank();room(LH*3)};
   if(cv.education.length){HD(L.education);cv.education.forEach((x,i)=>{gap(i);if(x.school||x.place)row(x.school,x.place,true);row(x.degree,x.dates,false);if(x.details)PL(x.details)})}
   if(cv.experience.length){HD(L.experience);cv.experience.forEach((x,i)=>{gap(i);if(x.org||x.place)row(x.org,x.place,true);row(x.title,x.dates,true);x.bullets.forEach(BL)})}
   if(cv.projects.length){HD(L.projects);cv.projects.forEach((x,i)=>{gap(i);row(x.name,"",true);x.bullets.forEach(BL)})}
