@@ -924,6 +924,26 @@ input,select,textarea{border-bottom-color:var(--fld)}
  .nav a.k{padding:8px 12px;margin-left:2px}
 }
 @media(max-width:359px){.navb{display:none}}
+
+/* CV: Harvard template */
+.paper.tpl-hvd{font:400 14px/1.4 "Times New Roman",Times,serif;color:#000}
+.paper.tpl-hvd header{text-align:center}
+.paper.tpl-hvd h1{font:700 19px/1.25 "Times New Roman",Times,serif;letter-spacing:0;color:#000;padding-bottom:4px;border-bottom:1px solid #000;margin:0 0 5px}
+.paper.tpl-hvd .ct{color:#000;font-size:13.5px}
+.paper.tpl-hvd h2{font:700 14.5px/1.3 "Times New Roman",Times,serif;color:#000;text-align:center;border:0;margin:16px 0 5px;padding:0;letter-spacing:0;text-transform:none}
+.paper.tpl-hvd .en{margin-bottom:9px}
+.paper.tpl-hvd .en-h{align-items:baseline}
+.paper.tpl-hvd .en-h b{font-weight:700}
+.paper.tpl-hvd .en-h span{color:#000;font-size:inherit}
+.paper.tpl-hvd .en-h .rg{white-space:normal}
+.paper.tpl-hvd ul{margin:1px 0 0;padding-left:24px}
+.paper.tpl-hvd li{margin-bottom:1px}
+.paper.tpl-hvd p{margin:0 0 2px}
+.paper.tpl-hvd p b{font-weight:700}
+.paper.tpl-hvd [data-ph]:empty::before{content:attr(data-ph);color:#6b7079;font-weight:400}
+.paper.tpl-hvd .en-h span:empty{white-space:normal;text-align:right}
+.tpl-r .seg{max-width:100%;flex-wrap:wrap}
+@media(max-width:560px){.tpl-r .seg{border-radius:var(--r-l)}}
 </style>
 
 
@@ -1213,7 +1233,7 @@ input,select,textarea{border-bottom-color:var(--fld)}
    <div class="cv-empty" id="cv-empty"><div><b>Your tailored CV appears here.</b>Paste a job description and choose Make my CV.</div></div>
    <div id="cv-out" hidden>
     <div class="fit" id="cv-fit"></div>
-    <div class="tpl-r"><span class="opt-l" id="tpl-l">Template</span><div class="seg" role="group" aria-labelledby="tpl-l"><button type="button" data-tpl="ats" aria-pressed="false">ATS-friendly</button><button type="button" data-tpl="pro" aria-pressed="false">Professional</button><button type="button" data-tpl="cls" aria-pressed="false">Classic</button><button type="button" data-tpl="mod" aria-pressed="false">Modern</button></div><p class="tpl-d" id="tpl-d"></p></div>
+    <div class="tpl-r"><span class="opt-l" id="tpl-l">Template</span><div class="seg" role="group" aria-labelledby="tpl-l"><button type="button" data-tpl="hvd" aria-pressed="false">Harvard</button><button type="button" data-tpl="ats" aria-pressed="false">ATS-friendly</button><button type="button" data-tpl="pro" aria-pressed="false">Professional</button><button type="button" data-tpl="cls" aria-pressed="false">Classic</button><button type="button" data-tpl="mod" aria-pressed="false">Modern</button></div><p class="tpl-d" id="tpl-d"></p></div>
     <div class="cv-tools"><button class="pill am" type="button" id="cv-docx">Download Word</button><button class="pill" type="button" id="cv-pdf">Download PDF</button><button class="pill" type="button" id="cv-copy">Copy as text</button><button class="pill" type="button" id="cv-pub">Show on my site</button><span>Click any line on the page to edit it.</span></div>
     <article class="paper" id="cv-paper" aria-label="Your CV"></article>
     <div class="cvc cv-ref"><label for="cv-ask">Ask Claude to change it<input id="cv-ask" placeholder="For example: put more weight on inventory control"></label><button class="pill" type="button" id="cv-chg">Change it</button></div>
@@ -1751,7 +1771,7 @@ function autoCV(){const yr=w=>{const v=String(w.y||"").trim();return /to add$/i.
   experience:ord.map(w=>({title:w.r||"",org:w.c||"",place:w.pl||"",dates:yr(w),bullets:(Array.isArray(w.hl)&&w.hl.length?w.hl:[cap(w.o)]).filter(Boolean)})),
   projects:D.projects.filter(x=>x.sum).slice(0,3).map(x=>({name:x.t+(x.s&&x.s!=="Implemented"?" ("+String(x.s).toLowerCase()+")":""),bullets:[x.sum]})),
   education:edu.map(w=>{const [a,b]=w.c?[w.c,w.o||""]:split(w.o);return {degree:w.r||"",school:a,place:w.pl||"",dates:yr(w),details:b}}),
-  skills:[{group:"Operations",items:["Outbound logistics","Shipment coordination","Inventory and asset management","Warehouse operations","Production and manufacturing","Process improvement"]},{group:"Business",items:["Business development","Customer relationships (CRM)","Sales","Marketing and branding"]},{group:"Tools",items:["Microsoft Excel","VBA","Barcode and serial traceability","Inventory systems","Process mapping"]}],
+  skills:[{group:"Operations",items:["Outbound logistics","Shipment coordination","Inventory and asset management","Warehouse operations","Production and manufacturing","Process improvement"]},{group:"Business",items:["Business development","Customer relationships (CRM)","Sales","Marketing and branding"]},{group:"Technical",items:["Microsoft Excel","VBA","Barcode and serial traceability","Inventory systems","Process mapping"]}],
   extra:D.beyond.length?[{label:"Interests",text:D.beyond.map(b=>b.t).join(", ")}]:[]},fit:{strong:[],gaps:[],keywords:[]},check:chk}}
 let HEROUI=null,HEROSUB=null,cvView=null,PUB=null,onPub=null,PAGE="home",SLUG="";
 function renderContent(){
@@ -2127,8 +2147,8 @@ function cvReady(){}
  cvReady=()=>{$("#cvb").hidden=$("#hcvb").hidden=!CAN;if(location.hash==="#cv"&&CAN)open()};
  const HEAD={en:{summary:"Summary",experience:"Experience",projects:"Projects",education:"Education",skills:"Skills",extra:"Additional",contact:"Contact"},id:{summary:"Ringkasan",experience:"Pengalaman",projects:"Proyek",education:"Pendidikan",skills:"Keahlian",extra:"Lainnya",contact:"Kontak"}};
  const HEADA={en:{summary:"PROFESSIONAL SUMMARY",experience:"WORK EXPERIENCE",projects:"PROJECTS",education:"EDUCATION",skills:"SKILLS",extra:"ADDITIONAL INFORMATION",contact:"CONTACT"},id:{summary:"RINGKASAN PROFESIONAL",experience:"PENGALAMAN KERJA",projects:"PROYEK",education:"PENDIDIKAN",skills:"KEAHLIAN",extra:"INFORMASI TAMBAHAN",contact:"KONTAK"}};
- const TPLS={ats:["ATS-friendly","Plain, one column, standard headings. The safest choice for online applications."],pro:["Professional","Clean, with navy headings. Reads well for people and for tracking systems."],cls:["Classic","Traditional serif style with a centred header. Good for formal roles."],mod:["Modern","Two columns with a side panel. Best for handing to a person; some tracking systems read columns out of order."]};
- let TPL="pro";try{const t=localStorage.getItem("mld-cv-tpl");if(TPLS[t])TPL=t}catch(_){}
+ const TPLS={hvd:["Harvard","Harvard College's resume format: name and headings centred, then Education, Experience, Projects, and Skills & Interests. Like Harvard's template, it has no summary line."],ats:["ATS-friendly","Plain, one column, standard headings. The safest choice for online applications."],pro:["Professional","Clean, with navy headings. Reads well for people and for tracking systems."],cls:["Classic","Traditional serif style with a centred header. Good for formal roles."],mod:["Modern","Two columns with a side panel. Best for handing to a person; some tracking systems read columns out of order."]};
+ let TPL="hvd";try{const t=localStorage.getItem("mld-cv-tpl");if(TPLS[t])TPL=t}catch(_){}
  const heads=(lang,tpl)=>{const H=tpl==="ats"?HEADA:HEAD;return H[lang]||H.en};
  const contact=()=>[M.city,M.email,M.phone,M.linkedin].map(x=>(x||"").trim()).filter(Boolean).join("  |  ");
  const fillM=init=>{setTimeout(()=>typeof uses==="function"&&uses(),0);$("#cv-src").value=M.text||"";$("#cv-em").value=M.email||"";$("#cv-ph").value=M.phone||"";$("#cv-ci").value=M.city||"";$("#cv-li").value=M.linkedin||"";const w=(M.text||"").trim().split(/\s+/).filter(Boolean).length;$("#cvms").textContent=w?w.toLocaleString()+" words saved":"Not added yet";if(init)$("#cvm").open=!w};
@@ -2164,7 +2184,7 @@ function cvReady(){}
 - Use only facts from the sources above. Never invent employers, job titles, dates, numbers, results, tools, certifications or degrees, and never claim a skill the sources don't support.
 ${g?"- This is his general CV, for when there is no specific job. Lead with his strongest, most relevant experience for the roles he is aiming for, in terms recruiters in those fields use.":"- Tailor by choosing, ordering and wording: put what matters most for this job first, and use the job's own terms where they truthfully describe his experience."}
 - When an important detail is missing, such as a company name or dates, write a short placeholder in square brackets, like [Company] or [Dates], and add a note about it to "check".
-- Bullets start with a strong verb and are concrete, at most two lines, with no "I". Recent roles get 3 to 5 bullets, older ones 1 to 3.
+- Follow the Harvard College resume guide. Be specific rather than general, and active rather than passive. Start each bullet with an action verb and vary the verbs. Quantify results wherever the sources give numbers. Write each bullet as a phrase, not a full sentence, at most two lines. No personal pronouns, narrative style or slang, and avoid abbreviations other than tool names such as VBA. Recent roles get 3 to 5 bullets, older ones 1 to 3.\n- List entries in each section most recent first. Write dates as "Month Year - Month Year" or "Month Year - Present" when the sources give months; otherwise use years. Never invent months.\n- For "skills", use short group names such as Technical, Operations or Business. Put spoken languages in "extra" with the label "Language" and interests with the label "Interests", only when the sources mention them.\n- No photo, age, gender or references, and no "references available on request".
 - No buzzwords or empty phrases: passionate, results-driven, synergy, leverage, dynamic, go-getter, team player, detail-oriented, spearheaded.
 - Length: ${LENP===1?"one page, about 450 to 550 words in total":"up to two pages, about 800 to 1,000 words in total"}.
 ${langRule(g)}${g?" Set \"job\" to {\"title\":\"General CV\",\"company\":\"\"}.":""}${optRules()}
@@ -2191,7 +2211,19 @@ ${g?"\"strong\": 3 to 5 sentences on his strongest selling points. \"gaps\": 0 t
  function mark(el){el.classList.toggle("ph",PH.test(el.textContent))}
  function setP(path,v){const ks=path.split(".");let o=cur.res.cv;for(let i=0;i<ks.length-1;i++)o=o[ks[i]];const k=ks[ks.length-1];o[k]=Array.isArray(o[k])&&k==="items"?v.split(",").map(x=>x.trim()).filter(Boolean):v}
  function E0(tag,cls,text,path){const e=document.createElement(tag);if(cls)e.className=cls;e.textContent=text||"";if(path){e.contentEditable="plaintext-only";if(e.contentEditable!=="plaintext-only")e.contentEditable="true";e.dataset.p=path;e.spellcheck=true;mark(e)}return e}
- function paper(pp,r,ed,ct,tpl){tpl=TPLS[tpl]?tpl:"pro";const cv=r.cv,L=heads(r.lang,tpl),E=(t,c,x,p)=>E0(t,c,x,ed?p:null);pp.textContent="";pp.lang=r.lang;pp.className="paper tpl-"+tpl;
+ const HEADH={en:{education:"Education",experience:"Experience",projects:"Projects",skills:"Skills & Interests"},id:{education:"Pendidikan",experience:"Pengalaman",projects:"Proyek",skills:"Keahlian & Minat"}};
+ const ctParts=ct=>ct?String(ct).split(/\s+\|\s+/).map(x=>x.trim()).filter(Boolean):[];
+ const siRows=cv=>[...cv.skills.map((x,i)=>({a:x.group,b:x.items.join(", "),pa:"skills."+i+".group",pb:"skills."+i+".items"})),...cv.extra.map((x,i)=>({a:x.label,b:x.text,pa:"extra."+i+".label",pb:"extra."+i+".text"}))].filter(x=>String(x.b||"").trim());
+ function paperH(pp,r,ed,ct){const cv=r.cv,L=HEADH[r.lang]||HEADH.en,E=(t,c,x,p)=>E0(t,c,x,ed?p:null);pp.textContent="";pp.lang=r.lang;pp.className="paper tpl-hvd";
+  const hd=E("header"),cl=ctParts(ct);hd.append(E("h1","",NAME));if(cl.length||ed)hd.append(E("p","ct",cl.length?cl.join(" • "):"Add your email, phone and city under Your experience."));pp.append(hd);
+  const sec=(t,list)=>{if(!list.length)return;const x=E("section");x.append(E("h2","",t),...list);pp.append(x)};
+  const two=(a,b)=>{const h=E("div","en-h");h.append(a,b);return h},hint=(el,t)=>{if(ed&&el.isContentEditable!==undefined&&el.dataset.p)el.dataset.ph=t;return el};
+  const bl=(d,x,p)=>{if(x.bullets.length){const u=E("ul");x.bullets.forEach((b,j)=>u.append(E("li","",b,p+".bullets."+j)));d.append(u)}};
+  sec(L.education,cv.education.map((x,i)=>{const p="education."+i,d=E("div","en");if(x.school||x.place||ed)d.append(two(hint(E("b","",x.school,p+".school"),"School"),hint(E("span","",x.place,p+".place"),"City, State")));d.append(two(hint(E("span","rg",x.degree,p+".degree"),"Degree"),hint(E("span","",x.dates,p+".dates"),"Month Year")));if(x.details)d.append(E("p","",x.details,p+".details"));return d}));
+  sec(L.experience,cv.experience.map((x,i)=>{const p="experience."+i,d=E("div","en");if(x.org||x.place||ed)d.append(two(hint(E("b","",x.org,p+".org"),"Organization"),hint(E("span","",x.place,p+".place"),"City, State")));d.append(two(hint(E("b","",x.title,p+".title"),"Position title"),hint(E("span","",x.dates,p+".dates"),"Month Year - Month Year")));bl(d,x,p);return d}));
+  sec(L.projects,cv.projects.map((x,i)=>{const p="projects."+i,d=E("div","en");d.append(two(E("b","",x.name,p+".name"),E("span","")));bl(d,x,p);return d}));
+  sec(L.skills,siRows(cv).map(x=>{const d=E("p");if(x.a)d.append(E("b","",x.a,x.pa),E("b","",":"),document.createTextNode(" "));d.append(E("span","",x.b,x.pb));return d}))}
+ function paper(pp,r,ed,ct,tpl){tpl=TPLS[tpl]?tpl:"hvd";if(tpl==="hvd")return paperH(pp,r,ed,ct);const cv=r.cv,L=heads(r.lang,tpl),E=(t,c,x,p)=>E0(t,c,x,ed?p:null);pp.textContent="";pp.lang=r.lang;pp.className="paper tpl-"+tpl;
   const hd=E("header");hd.append(E("h1","",NAME),E("p","hl",cv.headline,"headline"));if(tpl!=="mod"&&(ct||ed))hd.append(E("p","ct",ct||"Add your email, phone and city under Your experience."));pp.append(hd);
   let main=pp,side=pp;
   if(tpl==="mod"){const g=E("div","mg");side=E("aside");main=E("div","mm");g.append(side,main);pp.append(g);const lines=ct?ct.split(/\s+\|\s+/):ed?["Add your email, phone and city under Your experience."]:[];if(lines.length){const c=E("section");c.append(E("h2","",L.contact),...lines.map(x=>E("p","cl",x)));side.append(c)}}
@@ -2242,7 +2274,23 @@ ${g?"\"strong\": 3 to 5 sentences on his strongest selling points. \"gaps\": 0 t
   try{const ct=ctOf(cur),blob=kind==="docx"?await makeDocx(cur.res,ct,TPL):await makePdf(cur.res,ct,TPL);await DL.save({filename:fname(kind),data:blob});if(placeholders())toast("Saved. It still has [placeholders] marked in yellow; fill them in first.")}
   catch(e){const c=e&&e.code;if(c==="declined"){}else if(c==="rate_limited")toast("A download is already waiting for you to confirm.");else if(c==="host_unavailable")toast("This app can't save files. Open the page in a browser to download.");else if(c&&["unavailable","not_granted","capability_disabled","capability_removed","extension_not_enabled"].includes(c)){DL=null;toast("Downloads aren't available here. Use Copy as text instead.")}else toast(c?"Couldn't download. Try again.":"Couldn't load the file maker. Check your connection and try again.")}
   finally{btn.textContent=was;btn.disabled=false}}
- async function makeDocx(r=cur.res,ct=contact(),tpl=TPL){await need("docx","https://cdn.jsdelivr.net/npm/docx@9.16.2/dist/index.iife.js");const X=window.docx,cv=r.cv,L=heads(r.lang,tpl);
+ async function makeDocxH(r,ct){await need("docx","https://cdn.jsdelivr.net/npm/docx@9.16.2/dist/index.iife.js");const X=window.docx,cv=r.cv,L=HEADH[r.lang]||HEADH.en,F="Times New Roman",SZ=21;
+  const R=(t,o={})=>new X.TextRun({text:t,font:F,size:o.size||SZ,bold:o.bold});
+  const P=(kids,o={})=>new X.Paragraph({children:kids,alignment:o.align,spacing:{before:o.before||0,after:o.after??0},tabStops:o.tabs,bullet:o.bullet,border:o.border,keepNext:o.keepNext,keepLines:true});
+  const TAB=[{type:X.TabStopType.RIGHT,position:10080}],C=X.AlignmentType.CENTER;
+  const row=(a,b,bold,o={})=>P([R(a||"",{bold}),...(b?[R("\t"+b)]:[])],{tabs:TAB,keepNext:true,...o});
+  const HD=t=>P([R(t,{bold:true,size:22})],{align:C,before:220,after:60,keepNext:true});
+  const BL=t=>P([R(t)],{bullet:{level:0}});
+  const k=[P([R(NAME,{bold:true,size:28})],{align:C,after:50,border:{bottom:{style:X.BorderStyle.SINGLE,size:6,color:"000000",space:3}}})];
+  const cl=ctParts(ct);if(cl.length)k.push(P([R(cl.join(" • "))],{align:C}));
+  const gap=i=>i?{before:120}:{};
+  if(cv.education.length){k.push(HD(L.education));cv.education.forEach((x,i)=>{if(x.school||x.place){k.push(row(x.school,x.place,true,gap(i)));k.push(row(x.degree,x.dates,false))}else k.push(row(x.degree,x.dates,false,gap(i)));if(x.details)k.push(P([R(x.details)]))})}
+  if(cv.experience.length){k.push(HD(L.experience));cv.experience.forEach((x,i)=>{if(x.org||x.place){k.push(row(x.org,x.place,true,gap(i)));k.push(row(x.title,x.dates,true))}else k.push(row(x.title,x.dates,true,gap(i)));x.bullets.forEach(b=>k.push(BL(b)))})}
+  if(cv.projects.length){k.push(HD(L.projects));cv.projects.forEach((x,i)=>{k.push(row(x.name,"",true,gap(i)));x.bullets.forEach(b=>k.push(BL(b)))})}
+  const si=siRows(cv);if(si.length){k.push(HD(L.skills));si.forEach(x=>k.push(P([...(x.a?[R(x.a+": ",{bold:true})]:[]),R(x.b)])))}
+  const doc=new X.Document({creator:NAME,title:NAME+" CV",styles:{default:{document:{run:{font:F,size:SZ}}}},sections:[{properties:{page:{size:{width:12240,height:15840},margin:{top:864,bottom:864,left:1080,right:1080}}},children:k}]});
+  return X.Packer.toBlob(doc)}
+ async function makeDocx(r=cur.res,ct=contact(),tpl=TPL){if(tpl==="hvd")return makeDocxH(r,ct);await need("docx","https://cdn.jsdelivr.net/npm/docx@9.16.2/dist/index.iife.js");const X=window.docx,cv=r.cv,L=heads(r.lang,tpl);
   const S={ats:{F:"Arial",H:"000000",G:"000000",rule:"000000"},pro:{F:"Calibri",H:"1F3B73",G:"5F6368",rule:"C9CED8"},cls:{F:"Georgia",H:"111111",G:"444444",rule:"111111"},mod:{F:"Calibri",H:"1F3B73",G:"5F6368",rule:"C9CED8"}}[tpl]||{};
   const R=(t,o={})=>new X.TextRun({text:t,font:S.F,size:o.size||21,bold:o.bold,italics:o.it,color:o.color,characterSpacing:o.sp});
   const P=(kids,o={})=>new X.Paragraph({children:kids,alignment:o.align,spacing:{before:o.before||0,after:o.after??60},tabStops:o.tabs,bullet:o.bullet,border:o.border,keepNext:o.keepNext,keepLines:true});
@@ -2272,7 +2320,31 @@ ${g?"\"strong\": 3 to 5 sentences on his strongest selling points. \"gaps\": 0 t
   const doc=new X.Document({creator:NAME,title:NAME+" CV",styles:{default:{document:{run:{font:S.F,size:21}}}},sections:[{properties:{page:{size:{width:12240,height:15840},margin:{top:tpl==="mod"?720:1008,bottom:1008,left:1080,right:1080}}},children:kids}]});
   return X.Packer.toBlob(doc)}
  const safe=t=>String(t).replace(/[\u2018\u2019]/g,"'").replace(/[\u201C\u201D]/g,'"').replace(/[\u2013\u2014]/g,"-").replace(/\u2026/g,"...").replace(/[\u2022\u00B7]/g,"-").replace(/[^\x00-\xFF]/g,"");
- async function makePdf(r=cur.res,ct=contact(),tpl=TPL){await need("jspdf","https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js");const doc=new window.jspdf.jsPDF({unit:"pt",format:"letter"}),cv=r.cv,L=heads(r.lang,tpl);
+ async function makePdfH(r,ct){await need("jspdf","https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js");
+  const doc=new window.jspdf.jsPDF({unit:"pt",format:"letter"}),cv=r.cv,L=HEADH[r.lang]||HEADH.en,F="times";
+  const W=612,HH=792,MT=50,MB=50,X0=54,CW=W-108,FS=10.5,LH=12.9;let y=MT;
+  doc.setProperties({title:NAME+" CV",author:NAME});doc.setTextColor(0,0,0);doc.setDrawColor(0,0,0);doc.setFillColor(0,0,0);
+  const font=(st,sz=FS)=>{doc.setFont(F,st);doc.setFontSize(sz)};
+  const room=h=>{if(y+h>HH-MB){doc.addPage();y=MT}};
+  const center=(t,st,sz)=>{font(st,sz);doc.splitTextToSize(safe(t),CW).forEach(l=>{room(sz*1.25);doc.text(l,W/2,y+sz,{align:"center"});y+=sz*1.25})};
+  center(NAME,"bold",14);y+=2;doc.setLineWidth(.75);doc.line(X0,y,X0+CW,y);y+=5;
+  const cl=ctParts(ct).map(safe).filter(Boolean);
+  if(cl.length){font("normal");const G=17,ws=cl.map(t=>doc.getTextWidth(t)),tot=ws.reduce((a,b)=>a+b,0)+G*(cl.length-1);
+   if(tot<=CW){let x=W/2-tot/2;cl.forEach((t,i)=>{doc.text(t,x,y+FS);x+=ws[i];if(i<cl.length-1){doc.circle(x+G/2,y+FS-3.4,1.15,"F");x+=G}});y+=LH}else center(cl.join(" - "),"normal",FS)}
+  const HD=t=>{room(LH*3+12);y+=9;center(t,"bold",11);y+=2};
+  const row=(a,b,bold)=>{font("normal");const bw=b?doc.getTextWidth(safe(b))+14:0;font(bold?"bold":"normal");const ls=a?doc.splitTextToSize(safe(a),CW-bw):[""];room(LH*ls.length);const y0=y;ls.forEach(l=>{doc.text(l,X0,y+FS);y+=LH});if(b){font("normal");doc.text(safe(b),X0+CW,y0+FS,{align:"right"})}};
+  const BL=t=>{font("normal");const ls=doc.splitTextToSize(safe(t),CW-18);room(LH*Math.min(ls.length,2));doc.circle(X0+8,y+FS-3.5,1.3,"F");ls.forEach(l=>{room(LH);doc.text(l,X0+18,y+FS);y+=LH})};
+  const PL=t=>{font("normal");doc.splitTextToSize(safe(t),CW).forEach(l=>{room(LH);doc.text(l,X0,y+FS);y+=LH})};
+  const LBL=(a,b)=>{const lab=a?safe(a)+":":"";font("bold");const lw=lab?doc.getTextWidth(lab)+3.4:0;font("normal");const out=[];let cur="",max=CW-lw;
+   safe(b).split(/\s+/).filter(Boolean).forEach(w=>{const t=cur?cur+" "+w:w;if(!cur||doc.getTextWidth(t)<=max)cur=t;else{out.push(cur);cur=w;max=CW}});out.push(cur);
+   out.forEach((l,i)=>{room(LH);if(i===0&&lab){font("bold");doc.text(lab,X0,y+FS);font("normal");doc.text(l,X0+lw,y+FS)}else doc.text(l,X0,y+FS);y+=LH})};
+  const gap=i=>{if(i)y+=5;room(LH*2)};
+  if(cv.education.length){HD(L.education);cv.education.forEach((x,i)=>{gap(i);if(x.school||x.place)row(x.school,x.place,true);row(x.degree,x.dates,false);if(x.details)PL(x.details)})}
+  if(cv.experience.length){HD(L.experience);cv.experience.forEach((x,i)=>{gap(i);if(x.org||x.place)row(x.org,x.place,true);row(x.title,x.dates,true);x.bullets.forEach(BL)})}
+  if(cv.projects.length){HD(L.projects);cv.projects.forEach((x,i)=>{gap(i);row(x.name,"",true);x.bullets.forEach(BL)})}
+  const si=siRows(cv);if(si.length){HD(L.skills);si.forEach(x=>LBL(x.a,x.b))}
+  return doc.output("blob")}
+ async function makePdf(r=cur.res,ct=contact(),tpl=TPL){if(tpl==="hvd")return makePdfH(r,ct);await need("jspdf","https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js");const doc=new window.jspdf.jsPDF({unit:"pt",format:"letter"}),cv=r.cv,L=heads(r.lang,tpl);
   const W=612,HH=792,MY=52,INK=[17,17,17],FF=tpl==="cls"?"times":"helvetica",HC=tpl==="pro"||tpl==="mod"?[31,59,115]:INK,GR=tpl==="ats"?INK:[95,99,104],RL=tpl==="ats"||tpl==="cls"?[17,17,17]:[201,206,216];
   let y=MY,pg=1,X0=54,CW=W-108;doc.setProperties({title:NAME+" CV",author:NAME});
   const sideBg=()=>{doc.setFillColor(243,245,249);doc.rect(0,0,198,HH,"F")};
@@ -2333,10 +2405,10 @@ ${g?"\"strong\": 3 to 5 sentences on his strongest selling points. \"gaps\": 0 t
   const had=!!PUB;try{await DB.doc("site/cvpub").set({id:cur.id,at:Date.now(),ct,tpl:TPL,res:{lang:cur.res.lang,cv:cur.res.cv}});window.logChange&&logChange("cvpub");toast(had?"Your site now shows this CV instead. Your phone number is left off.":"Visitors can now open this CV from the top of your site. Your phone number is left off.")}catch(_){toast("Couldn't put it on your site. Try again.")}});
  /* the public CV viewer, for visitors */
  {const v=$("#cvv");let pub=null,lastV=null,DLv=null;
-  cvView=async P=>{pub=P;paper($("#cvv-paper"),P.res,false,P.ct||"",P.tpl||"pro");lastV=document.activeElement;v.hidden=false;LEN&&LEN.stop();$("#cvv-x").focus();$("#cvv-pdf").hidden=false;if(!DLv){try{DLv=await claude.use("downloads")}catch(_){DLv=null}}};
+  cvView=async P=>{pub=P;paper($("#cvv-paper"),P.res,false,P.ct||"",P.tpl||"hvd");lastV=document.activeElement;v.hidden=false;LEN&&LEN.stop();$("#cvv-x").focus();$("#cvv-pdf").hidden=false;if(!DLv){try{DLv=await claude.use("downloads")}catch(_){DLv=null}}};
   const shutV=()=>{v.hidden=true;if(!cs.classList.contains("open"))LEN&&LEN.start();lastV&&lastV.focus({preventScroll:true})};
   $("#cvv-x").addEventListener("click",shutV);v.addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropagation();shutV()}});
-  $("#cvv-pdf").addEventListener("click",async e=>{const b=e.currentTarget,was=b.textContent;if(!pub)return;b.textContent="Preparing…";try{const blob=await makePdf(pub.res,pub.ct||"",pub.tpl||"pro"),name=fname("pdf",null);if(DLv)await DLv.save({filename:name,data:blob});else{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}}catch(er){const c=er&&er.code;if(c&&c!=="declined")toast(c==="host_unavailable"?"This app can't save files. Open the page in a browser to download.":"Couldn't download. Try again.");else if(!c)toast("Couldn't prepare the PDF. Check your connection and try again.")}finally{b.textContent=was}})}
+  $("#cvv-pdf").addEventListener("click",async e=>{const b=e.currentTarget,was=b.textContent;if(!pub)return;b.textContent="Preparing…";try{const blob=await makePdf(pub.res,pub.ct||"",pub.tpl||"hvd"),name=fname("pdf",null);if(DLv)await DLv.save({filename:name,data:blob});else{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}}catch(er){const c=er&&er.code;if(c&&c!=="declined")toast(c==="host_unavailable"?"This app can't save files. Open the page in a browser to download.":"Couldn't download. Try again.");else if(!c)toast("Couldn't prepare the PDF. Check your connection and try again.")}finally{b.textContent=was}})}
  async function open(){if(!CAN)return;lastF=document.activeElement;box.hidden=false;LEN&&LEN.stop();$("#cvx").focus();load().then(()=>{if(!cur){cur=AUTO();render();renderHist()}else if(cur.auto){cur=AUTO();render()}uses()});$("#cvnote").hidden=!!(DB&&UID);if(!SAMPLE)say(window.LIVE_RT?"To write CVs here, add your Claude API key in Live settings.":"Claude isn't available on this page right now, so the studio can't write CVs. Try reloading the page.");if(!DL){try{DL=await claude.use("downloads")}catch(_){DL=null}}}
  function close(){ctl&&ctl.abort();ctl=null;say("");saveM(true);box.hidden=true;if(location.hash==="#cv")history.replaceState(null,"",location.pathname+location.search);if(!cs.classList.contains("open"))LEN&&LEN.start();lastF&&lastF.focus({preventScroll:true})}
  $("#cvb").addEventListener("click",open);$("#hcvb").addEventListener("click",open);$("#cvx").addEventListener("click",close);
